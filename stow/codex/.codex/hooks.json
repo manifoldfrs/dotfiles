@@ -41,7 +41,7 @@
           {
             "type": "command",
             "command": "~/.local/bin/artifact-review session-end",
-            "timeout": 5,
+            "timeout": 3,
             "statusMessage": "Cleaning temporary HTML reviews"
           }
         ]
