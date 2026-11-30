@@ -1,0 +1,5 @@
+{
+  "name": "global-rules",
+  "version": "1.0.0",
+  "description": "Canonical global agent rules shared with Codex and Claude Code."
+}

@@ -16,7 +16,7 @@ CODEX_CONFIG_TARGET="$HOME/.codex/config.toml"
 CODEX_CONFIG_TEMPLATE="$STOW_DIR/codex/.codex/config.toml"
 AGENT_SKILLS_DIR="$STOW_DIR/codex/skills/shared"
 LEGACY_AGENT_SKILLS_DIR="$STOW_DIR/pi/skills"
-SKILL_TARGET_DIRS=("$HOME/.agents/skills" "$HOME/.claude/skills")
+SKILL_TARGET_DIRS=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
 BACKED_UP_TARGETS=()
 BACKUP_PATHS=()
 CODEX_BACKUP_TARGETS=(
@@ -29,9 +29,12 @@ CODEX_BACKUP_TARGETS=(
 )
 ANTIGRAVITY_BACKUP_TARGETS=(
     "$HOME/.gemini/config/hooks.json"
+    "$HOME/.gemini/config/hooks/agy-jev-stop.sh"
     "$HOME/.gemini/config/hooks/agy-pretool-guardrail.sh"
     "$HOME/.gemini/config/hooks/block-dangerous-bash.sh"
     "$HOME/.gemini/config/hooks/block-generated-edits.sh"
+    "$HOME/.gemini/config/plugins/global-rules/plugin.json"
+    "$HOME/.gemini/config/plugins/global-rules/rules/AGENTS.md"
 )
 CLAUDE_BACKUP_TARGETS=(
     "$HOME/.claude/AGENTS.md"
@@ -168,7 +171,7 @@ backup_antigravity_stow_targets() {
         return
     fi
 
-    mkdir -p "$HOME/.gemini/config/hooks"
+    mkdir -p "$HOME/.gemini/config/hooks" "$HOME/.gemini/config/plugins/global-rules/rules"
 
     for target in "${ANTIGRAVITY_BACKUP_TARGETS[@]}"; do
         backup_stow_target "$target"

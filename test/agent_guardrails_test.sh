@@ -4,6 +4,7 @@ set -euo pipefail
 repo_dir=${1:?Pass the dotfiles repository directory}
 guardrails="$repo_dir/stow/codex/.codex/hooks"
 agy_guardrail="$repo_dir/stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh"
+agy_jev_stop="$repo_dir/stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh"
 app_dir=$(mktemp -d)
 trap 'rm -rf "$app_dir"' EXIT
 failures=0
@@ -191,6 +192,126 @@ expect_agy allow edit "$(jq -n --arg path "$app_dir/app/models/card.rb" --arg cw
 expect_agy allow edit "$(jq -n --arg path "$app_dir/db/migrate/20261001090000_add_title_to_cards.rb" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $path}}}')"
 expect_agy deny bash '{malformed json'
 expect_agy deny edit '{malformed json'
+
+expect_agy_stop() {
+    local expected=$1
+    local expected_substr=$2
+    local payload=$3
+    local status=0
+    local out
+    out=$(printf '%s' "$payload" | bash "$agy_jev_stop" 2>&1) || status=$?
+    if [ "$status" -ne 0 ]; then
+        printf 'FAIL: agy-jev-stop exited %s: %s\n' "$status" "$out"
+        failures=$((failures + 1))
+        return
+    fi
+    local decision reason
+    decision=$(printf '%s' "$out" | jq -r '.decision // empty' 2>/dev/null) || decision=""
+    reason=$(printf '%s' "$out" | jq -r '.reason // empty' 2>/dev/null) || reason=""
+    if [ "$expected" = allow ]; then
+        if [ -n "$decision" ]; then
+            printf 'FAIL: expected agy-jev-stop allow, got output: %s\n' "$out"
+            failures=$((failures + 1))
+        fi
+    else
+        if [ "$decision" != "continue" ] || { [ -n "$expected_substr" ] && [[ "$reason" != *"$expected_substr"* ]]; }; then
+            printf 'FAIL: expected agy-jev-stop continue (%s), got output: %s\n' "$expected_substr" "$out"
+            failures=$((failures + 1))
+        fi
+    fi
+}
+
+long_answer=$(printf 'x%.0s' {1..450})
+t_plain="$app_dir/plain.jsonl"
+printf '%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"hello"}' \
+    '{"type":"PLANNER_RESPONSE","content":"hi there","tool_calls":[]}' >"$t_plain"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_plain" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_short_read="$app_dir/short_read.jsonl"
+printf '%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"check file"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"read_file","args":{"Path":"\"README.md\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"It has 300 lines.","tool_calls":[]}' >"$t_short_read"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_short_read" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_long_read="$app_dir/long_read.jsonl"
+printf '%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"summarize config"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"read_file","args":{"Path":"\"README.md\""}}]}' \
+    "$(jq -nc --arg c "$long_answer" '{type:"PLANNER_RESPONSE",content:$c,tool_calls:[]}')" >"$t_long_read"
+expect_agy_stop continue "jev_verify" "$(jq -n --arg t "$t_long_read" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_long_read" '{terminationReason: "NO_TOOL_CALL", continuationActive: true, transcriptPath: $t}')"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_long_read" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, executionNum: 1, transcriptPath: $t}')"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_long_read" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, fullyIdle: false, transcriptPath: $t}')"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_long_read" '{terminationReason: "USER_CANCELED", continuationActive: false, transcriptPath: $t}')"
+
+t_already_prompted="$app_dir/already_prompted.jsonl"
+printf '%s\n%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"summarize config"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"read_file","args":{"Path":"README.md"}}]}' \
+    '{"type":"SYSTEM_MESSAGE","content":"Stop hook blocked termination: Jev verification check before finishing: ..."}' \
+    "$(jq -nc --arg c "$long_answer" '{type:"PLANNER_RESPONSE",content:$c,tool_calls:[]}')" >"$t_already_prompted"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_already_prompted" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_long_read_verified="$app_dir/long_read_verified.jsonl"
+printf '%s\n%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"summarize config"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"read_file","args":{"Path":"\"README.md\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"jev\"","ToolName":"\"jev_verify\""}}]}' \
+    "$(jq -nc --arg c "$long_answer" '{type:"PLANNER_RESPONSE",content:$c,tool_calls:[]}')" >"$t_long_read_verified"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_long_read_verified" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_long_read_verified_full="$app_dir/long_read_verified_full.jsonl"
+printf '%s\n%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"summarize config"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"read_file","args":{"Path":"README.md"}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"jev","ToolName":"jev_verify"}}]}' \
+    "$(jq -nc --arg c "$long_answer" '{type:"PLANNER_RESPONSE",content:$c,tool_calls:[]}')" >"$t_long_read_verified_full"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_long_read_verified_full" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_web_unscreened="$app_dir/web_unscreened.jsonl"
+printf '%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"research docs"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"exa\"","ToolName":"\"web_search_exa\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"Short answer from web.","tool_calls":[]}' >"$t_web_unscreened"
+expect_agy_stop continue "jev_screen" "$(jq -n --arg t "$t_web_unscreened" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+expect_agy_stop continue "jev_verify" "$(jq -n --arg t "$t_web_unscreened" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_web_checked="$app_dir/web_checked.jsonl"
+printf '%s\n%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"research docs"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"Ref\"","ToolName":"\"ref_read_url\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"jev\"","ToolName":"\"jev_screen\""}},{"name":"call_mcp_tool","args":{"ServerName":"\"jev\"","ToolName":"\"jev_verify\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"Verified answer.","tool_calls":[]}' >"$t_web_checked"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_web_checked" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_web_stale="$app_dir/web_stale.jsonl"
+printf '%s\n%s\n%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"research docs"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"exa\"","ToolName":"\"web_search_exa\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"jev\"","ToolName":"\"jev_screen\""}},{"name":"call_mcp_tool","args":{"ServerName":"\"jev\"","ToolName":"\"jev_verify\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"search_web","args":{"query":"\"more\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"Added more.","tool_calls":[]}' >"$t_web_stale"
+expect_agy_stop continue "jev_screen" "$(jq -n --arg t "$t_web_stale" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_edit_ungated="$app_dir/edit_ungated.jsonl"
+printf '%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"fix bug"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"edit_file","args":{"Path":"\"a.sh\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"Fixed.","tool_calls":[]}' >"$t_edit_ungated"
+expect_agy_stop continue "jev_gate" "$(jq -n --arg t "$t_edit_ungated" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+t_edit_gated="$app_dir/edit_gated.jsonl"
+printf '%s\n%s\n%s\n%s\n' \
+    '{"type":"USER_INPUT","content":"fix bug"}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"edit_file","args":{"Path":"\"a.sh\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"","tool_calls":[{"name":"call_mcp_tool","args":{"ServerName":"\"jev\"","ToolName":"\"jev_gate\""}}]}' \
+    '{"type":"PLANNER_RESPONSE","content":"Fixed and gated.","tool_calls":[]}' >"$t_edit_gated"
+expect_agy_stop allow "" "$(jq -n --arg t "$t_edit_gated" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
+expect_agy_stop allow "" '{malformed json'
+expect_agy_stop allow "" "$(jq -n '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: "/nonexistent/transcript.jsonl"}')"
 
 if [ "$failures" -ne 0 ]; then
     printf 'FAIL: %s agent guardrail expectation(s)\n' "$failures"

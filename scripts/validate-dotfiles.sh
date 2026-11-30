@@ -28,6 +28,7 @@ for script in \
     "$DOTFILES_DIR/stow/bash/.config/bash/aliases.bash" \
     "$DOTFILES_DIR/stow/bash/.config/bash/environment.bash" \
     "$DOTFILES_DIR/stow/bash/.config/bash/functions.bash" \
+    "$DOTFILES_DIR/stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh" \
     "$DOTFILES_DIR/stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh"; do
     bash -n "$script"
 done

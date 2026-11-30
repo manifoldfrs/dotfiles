@@ -136,7 +136,7 @@ stow/                     Stow packages, each mirroring $HOME
   bin/                    ~/.local/bin helpers (anti-slop, artifact-review, rex-annotate, agentbox-auth, spotify-visualizer)
   codex/                  Primary harness config, theme, global AGENTS.md, hooks, and shared skills
   claude/                 Standalone Claude Code settings and mods; links rules and hooks to codex/
-  antigravity/            Antigravity PreToolUse guardrail hooks adapter; links shared scripts to codex/
+  antigravity/            Antigravity global-rules plugin, PreToolUse guardrails, and Jev Stop hook; links rules and scripts to codex/
   cursor/                 Cursor settings, keybindings, tasks (Library/Application Support/Cursor/User)
 cursor/extensions.txt     Cursor extension IDs; install with the app's bundled CLI
 scripts/

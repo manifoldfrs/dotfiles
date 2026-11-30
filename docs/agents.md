@@ -94,12 +94,13 @@ Start a fresh Codex task to pick up model sheet changes.
 
 Codex owns the canonical global rules at `stow/codex/.codex/AGENTS.md`.
 The Claude Code Stow package links to that file.
+The Antigravity CLI Stow package exposes the same file through the `global-rules` plugin at `stow/antigravity/.gemini/config/plugins/global-rules/`.
 Reload or restart active sessions after editing them.
 
 ### Shared skill catalog
 
 Shared skills live in `stow/codex/skills/shared/`.
-`scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by Codex) and `~/.claude/skills/` (read by Claude Code).
+`scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by Codex), `~/.claude/skills/` (read by Claude Code), and `~/.gemini/config/skills/` (read by Antigravity CLI).
 Stow apply repairs old shared skill links that still point to the retired Pi package.
 
 Use `$bro` to simplify the previous reply in the current chat.
@@ -129,6 +130,9 @@ In Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 N
 
 - **Claude Code:** the `jev-checks` mod runs the shared Jev logic from a generated copy within the mod.
   Edit [`mcp/shared/jev.ts`](../mcp/shared/jev.ts), run `./scripts/harness_sync.sh`, then verify with `claude plugin test <mod folder>`.
+
+- **Antigravity CLI:** loads the shared `jev` skill from `~/.gemini/config/skills/` and the global Jev rules through the `global-rules` plugin.
+  Its `Stop` hook (`stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh`) inspects the current turn transcript and requires one continuation pass when web fetches, code edits, or substantive evidence-backed summaries finish without the matching Jev check (`jev_screen`, `jev_verify`, `jev_gate`, or `jev_review`).
 
 ### xAI search (`xai_search`)
 

@@ -62,5 +62,14 @@
         ]
       }
     ]
+  },
+  "jev-verification": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "~/.gemini/config/hooks/agy-jev-stop.sh",
+        "timeout": 15
+      }
+    ]
   }
 }
