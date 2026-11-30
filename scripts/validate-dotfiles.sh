@@ -34,6 +34,14 @@ for script in \
 done
 
 bash "$DOTFILES_DIR/test/bash_path_test.sh" "$DOTFILES_DIR"
+
+claude_settings="$STOW_DIR/claude/.claude/settings.json"
+# Artifacts were silently disabled twice by settings rewrites; keep them on explicitly.
+if ! grep -Eq '"enableArtifact"[[:space:]]*:[[:space:]]*true' "$claude_settings"; then
+    printf 'ERROR: %s must set "enableArtifact": true\n' "$claude_settings" >&2
+    exit 1
+fi
+
 bash "$DOTFILES_DIR/scripts/skill_catalog.sh" --check
 bash "$DOTFILES_DIR/scripts/harness_sync.sh" --check
 

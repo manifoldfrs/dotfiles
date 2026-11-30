@@ -44,6 +44,12 @@ echo "[TEST 2] Checking .gitconfig for forced SSH rewrites..."
 ! grep -E '^\s*sshCommand\s*=' stow/git/.gitconfig || fail ".gitconfig has an active sshCommand"
 pass "No active SSH rewrite in .gitconfig"
 
+# Test 2b: Claude artifacts stay enabled
+echo "[TEST 2b] Checking Claude settings keep artifacts enabled..."
+grep -Eq '"enableArtifact"[[:space:]]*:[[:space:]]*true' stow/claude/.claude/settings.json \
+    || fail "stow/claude/.claude/settings.json must set \"enableArtifact\": true"
+pass "Claude artifacts are enabled"
+
 # Test 3: default Stow profile
 echo "[TEST 3] Testing default Bash Stow profile..."
 STOW_TEST_HOME="$(mktemp -d)"
