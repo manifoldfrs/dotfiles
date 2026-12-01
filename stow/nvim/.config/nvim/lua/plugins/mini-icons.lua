@@ -3,7 +3,21 @@ return {
   lazy = true,
   opts = {
     default = {
-      directory = { glyph = "\u{f0256}" },
+      directory = { glyph = "\u{f0256}", hl = "MiniIconsGrey" },
+    },
+    directory = {
+      app = { glyph = "\u{f19fb}", hl = "MiniIconsBlue" },
+      config = { glyph = "\u{f107e}", hl = "MiniIconsYellow" },
+      db = { glyph = "\u{f12e4}", hl = "MiniIconsGreen" },
+      docs = { glyph = "\u{f0c83}", hl = "MiniIconsAzure" },
+      public = { glyph = "\u{f0c81}", hl = "MiniIconsCyan" },
+      scripts = { glyph = "\u{f19fd}", hl = "MiniIconsPurple" },
+      vendor = { glyph = "\u{f0255}", hl = "MiniIconsOrange" },
+    },
+    file = {
+      ["compose.yml"] = { glyph = "\u{f308}", hl = "MiniIconsBlue" },
+      ["package.json"] = { glyph = "\u{e718}", hl = "MiniIconsGreen" },
+      ["pnpm-lock.yaml"] = { glyph = "\u{f03d7}", hl = "MiniIconsYellow" },
     },
   },
   config = function(_, opts)
@@ -52,6 +66,30 @@ return {
     mini_icons.setup(vim.tbl_extend("force", opts, { directory = directory }))
   end,
   init = function()
+    local icon_colors = {
+      MiniIconsAzure = "#7dc4e4",
+      MiniIconsBlue = "#8aadf4",
+      MiniIconsCyan = "#8bd5ca",
+      MiniIconsGreen = "#a6da95",
+      MiniIconsGrey = "#cad3f5",
+      MiniIconsOrange = "#f5a97f",
+      MiniIconsPurple = "#c6a0f6",
+      MiniIconsRed = "#ed8796",
+      MiniIconsYellow = "#eed49f",
+    }
+
+    local function apply_icon_colors()
+      for group, fg in pairs(icon_colors) do
+        vim.api.nvim_set_hl(0, group, { fg = fg })
+      end
+    end
+
+    apply_icon_colors()
+    vim.api.nvim_create_autocmd("ColorScheme", {
+      group = vim.api.nvim_create_augroup("mini_icons_catppuccin", { clear = true }),
+      callback = apply_icon_colors,
+    })
+
     -- Plugins that ask for nvim-web-devicons get mini.icons instead.
     package.preload["nvim-web-devicons"] = function()
       require("mini.icons").mock_nvim_web_devicons()

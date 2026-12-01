@@ -16,7 +16,6 @@ return {
         end,
         on_highlights = function(hl, colors)
           hl.TabLineFill = { bg = colors.none }
-          hl.SnacksDashboardHeader = { fg = colors.fg }
         end,
       })
 
