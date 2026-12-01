@@ -146,6 +146,7 @@ scripts/
   backup.sh               Capture live config into tracked sources
   update_agent_skills.sh  Check or sync the shared skill catalog
   skill_catalog.sh        Generate docs/skills.md
+  distribute_agent_skills.sh  Export shared skills and install them for Work or Cloud
   harness_sync.sh         Generate Codex MCP registrations and the Claude Jev mod copy
   rex_server_setup.sh     Root-only Rex login server setup for agentbox
   rex_prefs.sh            Save, load, or watch Rex app settings
@@ -264,6 +265,29 @@ codex -a on-request -s workspace-write     # restore Codex approval prompts and 
 ```
 
 See [docs/agents.md](docs/agents.md) for Council setup, Gemini 4 Neon, pstack, PR drafting, extensions/mods, guardrails, and Plannotator.
+
+### Shared skills in ChatGPT Work and Codex Cloud
+
+From the dotfiles checkout, export the full shared catalog from a pinned Git commit.
+
+```bash
+DOTFILES_COMMIT="$(git rev-parse HEAD)"
+./scripts/distribute_agent_skills.sh export ./dotfiles-shared-skills.tar.gz "$DOTFILES_COMMIT"
+```
+
+On your Mac, register the plugin for installation or refresh in **Plugins → Personal**.
+
+```bash
+./scripts/distribute_agent_skills.sh install-work ./dotfiles-shared-skills.tar.gz
+```
+
+In the cloud environment setup session, run the installer as the task user.
+
+```bash
+bash ./scripts/distribute_agent_skills.sh install-cloud ./dotfiles-shared-skills.tar.gz
+```
+
+See the [installation, publishing, and runtime instructions](docs/agents.md#distribute-shared-skills).
 
 ### Extra tools in `bin/`
 

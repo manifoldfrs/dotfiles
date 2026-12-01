@@ -22,3 +22,7 @@ old/zed/custom/source/
 
 # Local harness benchmarks (kept out of the repository)
 harness-study/
+
+# Generated skill distribution archives
+dotfiles-shared-skills.tar.gz
+dotfiles-shared-skills-*.tar.gz

@@ -22,6 +22,7 @@ for script in \
     "$DOTFILES_DIR/scripts/validate-dotfiles.sh" \
     "$DOTFILES_DIR/scripts/rex_server_setup.sh" \
     "$DOTFILES_DIR/scripts/skill_catalog.sh" \
+    "$DOTFILES_DIR/scripts/distribute_agent_skills.sh" \
     "$DOTFILES_DIR/scripts/harness_sync.sh" \
     "$DOTFILES_DIR/stow/bash/.bash_profile" \
     "$DOTFILES_DIR/stow/bash/.bashrc" \

@@ -144,6 +144,91 @@ In Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 N
 
 `scripts/validate-dotfiles.sh` checks that `docs/skills.md` is up to date.
 
+### Distribute shared skills
+
+`stow/codex/skills/shared/` is the source for both destinations.
+The export reads a Git commit and packages each skill directory in full, including references and licenses.
+The archive contains `dotfiles-shared-skills/SOURCE_COMMIT` and a skills-only plugin manifest with a version derived from that commit.
+The export requires Bash, Git, and tar.
+Archive names beginning with `dotfiles-shared-skills` as shown below are ignored by Git.
+Use bundles you generated from a trusted dotfiles checkout.
+
+Run these commands from the dotfiles checkout, using the full SHA you want to distribute.
+In this example, the SHA comes from the current checkout's committed `HEAD`.
+
+```bash
+DOTFILES_COMMIT="$(git rev-parse HEAD)"
+./scripts/distribute_agent_skills.sh export ./dotfiles-shared-skills.tar.gz "$DOTFILES_COMMIT"
+```
+
+Stow continues to manage the local harness links.
+Plugin-owned skills such as Pstack and Plannotator use their existing installers.
+
+#### ChatGPT desktop Work
+
+1. Run the following on your Mac with `jq` installed.
+
+   ```bash
+   ./scripts/distribute_agent_skills.sh install-work ./dotfiles-shared-skills.tar.gz
+   ```
+
+2. In ChatGPT desktop, open **Work → Plugins → Personal**.
+   Select **Dotfiles Shared Skills** and click **Install**.
+   If the listing does not appear, reopen the app and return to **Personal**.
+3. To refresh, export the new commit and rerun `install-work`.
+   In **Plugins → Personal**, remove the installed **Dotfiles Shared Skills** plugin and install it again.
+   Start a new Work task to use the refreshed skills.
+
+The command adds or updates the `dotfiles-shared-skills` entry in `~/.agents/plugins/marketplace.json`.
+It preserves the existing marketplace name, metadata, and other entries.
+Plugin snapshots are stored by commit under `~/plugins/dotfiles-shared-skills/`.
+The desktop app installs the registered snapshot when you select it.
+[Plugin documentation](https://learn.chatgpt.com/docs/plugins?surface=app).
+
+#### Codex Cloud
+
+1. In a new task, choose **Work in → Cloud → Select environment → Create environment**, or open an existing environment for editing.
+   Select the repositories you want the environment to use and start setup.
+2. Make the bundle and `scripts/distribute_agent_skills.sh` available to the environment setup session.
+   With an authorized dotfiles checkout available there, set `DOTFILES_COMMIT` to the full SHA and run the following in that checkout as the task user.
+   The selected commit must already be available to Git.
+
+   ```bash
+   git checkout --detach "$DOTFILES_COMMIT"
+   bash ./scripts/distribute_agent_skills.sh export "${TMPDIR:-/tmp}/dotfiles-shared-skills.tar.gz" "$DOTFILES_COMMIT"
+   bash ./scripts/distribute_agent_skills.sh install-cloud "${TMPDIR:-/tmp}/dotfiles-shared-skills.tar.gz"
+   ```
+
+   You can also supply a previously exported bundle to the setup session and run only `install-cloud` with its path.
+   The installer requires Bash, tar, and standard Linux utilities.
+   It installs one managed catalog under `~/.agents/skills/dotfiles-shared-skills` and preserves neighboring skills.
+   A repeat with the same archive reuses the installed snapshot.
+3. In the environment settings, set **Privacy → Who can use** to **Only me**, save the draft, and select **Publish**.
+   Publishing captures the prepared filesystem for new tasks.
+   After publishing, start a new task in that environment and verify that the shared skills appear.
+4. To update, reopen environment setup, replace the pinned SHA or supplied archive, rerun the install, and republish with **Only me** access.
+   Use a new task to pick up the new snapshot.
+
+[Cloud environment setup and publishing](https://learn.chatgpt.com/docs/environments/cloud-environments#create-and-publish-an-environment).
+
+#### Skill runtime requirements
+
+The bundle contains skill instructions and supporting files.
+Set up any CLIs, runtimes, and MCP connections in the environment that executes the skill.
+
+| Skill | Requirements |
+| --- | --- |
+| `agent-browser` | The `agent-browser` CLI and a usable Chrome or Chromium browser, with network access when visiting external sites. |
+| `anti-slop` | The dotfiles `anti-slop` executable and its shared configuration from the `bin` Stow package, plus Node.js and the package's Oxlint dependencies. |
+| `bro` | The previous reply in the current conversation. |
+| `coding-standards` | Access to the project's Effect code and its usual tooling when making or verifying changes. |
+| `decision-models` | Its reference material is bundled. Live examples require the relevant TypeSafe or Cloudflare API credentials, or the Pi Code Mode integration for Pi-specific examples. |
+| `frontend-design` | A workspace or artifact surface for the requested frontend work. |
+| `jev` | A reachable Jev MCP server with provider access and a client that can invoke its tools. Its Codex instructions use native Code Mode. |
+| `modern-web-guidance` | Node.js, `npx`, and registry access to retrieve guidance. Browser checks also require `agent-browser` and a usable browser. |
+
+Check the [shared skill catalog](skills.md) for the current list.
+
 ## Extensions, mods, and shared integrations
 
 ### Jev judgments
