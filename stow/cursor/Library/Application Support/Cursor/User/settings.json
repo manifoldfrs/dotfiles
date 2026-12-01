@@ -4,11 +4,11 @@
 // Leader maps live in vspacecode.bindingOverrides below; editor keys in vim.*.
 {
   // Look.
-  "workbench.colorTheme": "Tokyo Night",
+  "workbench.colorTheme": "Tokyo Night Storm",
   "workbench.iconTheme": "catppuccin-macchiato",
   "editor.fontFamily": "MonoLisaCode",
   "editor.fontLigatures": "'cv05', 'cv09'",
-  "editor.fontSize": 14,
+  "editor.fontSize": 13,
   "terminal.integrated.fontFamily": "MonoLisaCode",
   "terminal.integrated.fontSize": 14,
   "terminal.integrated.minimumContrastRatio": 1,
@@ -898,4 +898,5 @@
   "cursor.composer.conversationDensity": "detailed",
   "cursor.chatMaxWidth": 800,
   "cursor.composer.codeBlockWordWrap": true,
+  "js/ts.experimental.useTsgo": true,
 }
