@@ -5,6 +5,7 @@ repo_dir=${1:?Pass the dotfiles repository directory}
 guardrails="$repo_dir/stow/codex/.codex/hooks"
 agy_guardrail="$repo_dir/stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh"
 agy_jev_stop="$repo_dir/stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh"
+grok_guardrail="$repo_dir/stow/grok/.grok/hooks/guardrail.sh"
 app_dir=$(mktemp -d)
 trap 'rm -rf "$app_dir"' EXIT
 failures=0
@@ -16,6 +17,7 @@ end
 RUBY
 touch "$app_dir/db/migrate/20260901120000_create_cards.rb"
 touch "$app_dir/db/migrate/20261001090000_add_title_to_cards.rb"
+ln -s "$repo_dir/stow/codex/.codex" "$app_dir/.codex"
 
 run_bash_hook() {
     jq -n --arg command "$1" '{tool_input: {command: $command}}' \
@@ -33,6 +35,15 @@ run_codex_patch_hook() {
     jq -n --arg patch "$patch" --arg cwd "$app_dir" \
         '{cwd: $cwd, hook_event_name: "PreToolUse", tool_name: "apply_patch", tool_input: {command: $patch}}' \
         | bash "$guardrails/block-generated-edits.sh" >/dev/null 2>&1
+}
+
+run_grok_bash_hook() {
+    jq -n --arg command "$1" '{toolInput: {command: $command}, toolInputTruncated: false}' \
+        | HOME="$app_dir" bash "$grok_guardrail" bash >/dev/null 2>&1
+}
+
+run_grok_edit_hook() {
+    printf '%s\n' "$1" | HOME="$app_dir" bash "$grok_guardrail" edit >/dev/null 2>&1
 }
 
 expect() {
@@ -64,6 +75,12 @@ expect allow run_bash_hook 'bin/rails db:rollback'
 expect allow run_bash_hook 'bin/rails test test/models/card_test.rb'
 expect allow run_bash_hook 'bin/rails credentials:show'
 expect allow run_bash_hook 'rg production config/deploy.yml'
+
+expect block run_grok_bash_hook 'bin/rails db:drop'
+expect allow run_grok_bash_hook 'git status'
+expect block run_grok_edit_hook '{"toolInput":{"path":"client.gen.ts"}}'
+expect allow run_grok_edit_hook '{"tool_input":{"file_path":"client.ts"}}'
+expect block run_grok_edit_hook '{"toolInput":{"path":"client.ts"},"toolInputTruncated":true}'
 
 expect block run_edit_hook "$app_dir/db/schema.rb"
 expect block run_edit_hook 'db/schema.rb'

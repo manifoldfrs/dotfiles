@@ -7,7 +7,7 @@ STOW_DIR="$DOTFILES_DIR/stow"
 STOW_PACKAGES=("$@")
 
 if [[ ${#STOW_PACKAGES[@]} -eq 0 ]]; then
-    STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex cursor)
+    STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex cursor grok)
 fi
 
 if ! command -v stow &>/dev/null; then
@@ -29,7 +29,8 @@ for script in \
     "$DOTFILES_DIR/stow/bash/.config/bash/environment.bash" \
     "$DOTFILES_DIR/stow/bash/.config/bash/functions.bash" \
     "$DOTFILES_DIR/stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh" \
-    "$DOTFILES_DIR/stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh"; do
+    "$DOTFILES_DIR/stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh" \
+    "$DOTFILES_DIR/stow/grok/.grok/hooks/guardrail.sh"; do
     bash -n "$script"
 done
 

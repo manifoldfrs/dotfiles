@@ -8,12 +8,10 @@ set -e
 
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 STOW_DIR="$DOTFILES_DIR/stow"
-STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex cursor)
+STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex cursor grok)
 STOW_FLAGS=(--no-folding -v -t "$HOME" -d "$STOW_DIR")
 OS_NAME="$(uname -s)"
 BASH_LINK="$HOME/.local/bin/bash"
-CODEX_CONFIG_TARGET="$HOME/.codex/config.toml"
-CODEX_CONFIG_TEMPLATE="$STOW_DIR/codex/.codex/config.toml"
 AGENT_SKILLS_DIR="$STOW_DIR/codex/skills/shared"
 LEGACY_AGENT_SKILLS_DIR="$STOW_DIR/pi/skills"
 SKILL_TARGET_DIRS=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
@@ -230,40 +228,43 @@ backup_codex_stow_targets() {
     done
 }
 
-ensure_local_codex_config() (
-    local source="$CODEX_CONFIG_TEMPLATE"
+ensure_local_agent_config() (
+    local package=$1
+    local config_dir="$HOME/.$package"
+    local target="$config_dir/config.toml"
+    local source="$STOW_DIR/$package/.$package/config.toml"
     local temp_dir
     local temp
     local migrate=0
 
-    if ! has_stow_package codex; then
+    if ! has_stow_package "$package"; then
         return
     fi
 
-    if is_stow_managed_link "$CODEX_CONFIG_TARGET" && [ ! -d "$CODEX_CONFIG_TARGET" ]; then
+    if is_stow_managed_link "$target" && [ ! -d "$target" ]; then
         migrate=1
-        if [ -f "$CODEX_CONFIG_TARGET" ]; then
-            source="$CODEX_CONFIG_TARGET"
+        if [ -f "$target" ]; then
+            source="$target"
         fi
-    elif [ -e "$CODEX_CONFIG_TARGET" ] || [ -L "$CODEX_CONFIG_TARGET" ]; then
+    elif [ -e "$target" ] || [ -L "$target" ]; then
         return
     fi
 
     umask 077
-    temp_dir="$(mktemp -d "$HOME/.codex/.config-seed.XXXXXXXX")"
+    temp_dir="$(mktemp -d "$config_dir/.config-seed.XXXXXXXX")"
     temp="$temp_dir/config.toml"
     trap 'rm -f "$temp"; rmdir "$temp_dir"' EXIT
     cp "$source" "$temp"
-    if [ "$migrate" -eq 1 ] && is_stow_managed_link "$CODEX_CONFIG_TARGET" && [ ! -d "$CODEX_CONFIG_TARGET" ]; then
-        mv -f "$temp" "$CODEX_CONFIG_TARGET"
-        info "Converted Codex config to a local file: $CODEX_CONFIG_TARGET"
+    if [ "$migrate" -eq 1 ] && is_stow_managed_link "$target" && [ ! -d "$target" ]; then
+        mv -f "$temp" "$target"
+        info "Converted $package config to a local file: $target"
         return
     fi
 
-    if ln "$temp" "$HOME/.codex" 2>/dev/null; then
-        info "Seeded local Codex config: $CODEX_CONFIG_TARGET"
-    elif [ ! -e "$CODEX_CONFIG_TARGET" ] && [ ! -L "$CODEX_CONFIG_TARGET" ]; then
-        error "Could not seed local Codex config: $CODEX_CONFIG_TARGET"
+    if ln "$temp" "$config_dir" 2>/dev/null; then
+        info "Seeded local $package config: $target"
+    elif [ ! -e "$target" ] && [ ! -L "$target" ]; then
+        error "Could not seed local $package config: $target"
     fi
 )
 
@@ -498,7 +499,8 @@ apply_dotfiles() {
         restore_backed_up_targets
         error "Stow failed; restored the files this run moved aside."
     fi
-    ensure_local_codex_config
+    ensure_local_agent_config codex
+    ensure_local_agent_config grok
     ensure_shared_skill_folder_links
     ensure_bash_link
 }

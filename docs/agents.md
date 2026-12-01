@@ -10,6 +10,7 @@ See [CONTEXT.md](../CONTEXT.md) for the terminology used here, [docs/skills.md](
 | **Codex** | Primary harness | `stow/codex/` | Owns the canonical global `AGENTS.md`, shared skills, and guardrail hook scripts. |
 | **Claude Code** | Native Anthropic route | `stow/claude/` | Runs Opus in Council. Use `claude --model fable` when you want Fable. |
 | **Antigravity CLI** | Native Gemini route | `stow/antigravity/` | Use `gemini-4-neon-high` for Neon. Interactive `agy` passes `--dangerously-skip-permissions`; `~/.gemini/antigravity-cli/settings.json` stays machine-local. |
+| **Grok Build** | Native xAI route | `stow/grok/` | Reads the shared agent rules and Pstack model roles. Uses the shared guardrail scripts through Grok hooks. |
 
 The retired Pi and OpenCode configurations are preserved under [`old/stow/`](../old/stow/).
 
@@ -88,12 +89,32 @@ The exact Sol and Neon model IDs passed live probes and are outside the Open Pst
 Keep the sheet and its marked copy in Codex's global `AGENTS.md` in sync.
 Start a fresh Codex task to pick up model sheet changes.
 
+## Grok Build
+
+`./scripts/stow.sh apply` links the shared rules, Pstack model sheet, and guardrails into `~/.grok/`.
+It seeds a missing `config.toml` with Gemini 4 Neon at medium reasoning, the Tokyo Night theme, and Grok's built-in status line.
+Grok saves preferences to that machine-local file and Stow preserves it on subsequent applies.
+The Bash login environment also defaults `GROK_THEME` to `tokyonight` because Grok can fall back to Grok Day at startup.
+Rex supplies the terminal font.
+Grok's [built-in themes](https://docs.x.ai/build/features/theming) supply its interface and syntax colors.
+
+Grok discovers shared skills from `~/.agents/skills` and picks up Pstack and user MCP registrations from Claude Code.
+Use `grok inspect` to see which rules, skills, plugins, hooks, and MCP servers a session can load.
+Use `grok mcp list-tools SERVER` to verify a connection.
+Ref and Exa use `REF_API_KEY` and `EXA_API_KEY` in Grok's launch environment.
+Jev uses `TYPESAFE_API_KEY` or credentials for another configured Jev provider.
+Superlogical requires its own Grok sign-in via `grok mcp login superlogical`.
+
+In interactive sessions, Grok runs user hooks after folder trust.
+Use `/hooks-trust` for repositories you trust, then check the hooks with `/hooks`.
+Codex's Code Mode, app connectors, and review lifecycle hooks are specific to that harness.
+
 ## Shared rules and skills
 
 ### Global rules
 
 Codex owns the canonical global rules at `stow/codex/.codex/AGENTS.md`.
-The Claude Code Stow package links to that file.
+The Claude Code and Grok Build Stow packages link to that file.
 The Antigravity CLI Stow package exposes the same file through the `global-rules` plugin at `stow/antigravity/.gemini/config/plugins/global-rules/`.
 Reload or restart active sessions after editing them.
 
@@ -152,8 +173,8 @@ The request and response code lives in `mcp/xai-search/`.
 
 ### Terminal colors
 
-Rex provides the Heliotrope Haze terminal palette.
-Codex uses the matching `heliotrope-haze` syntax theme, and Claude Code uses the `Heliotrope Haze` custom theme.
+Rex provides the Tokyo Night terminal palette.
+Codex uses the `tokyonight-frsh` theme, and Claude Code uses the `Tokyo Night` custom theme.
 Claude Code's separate Monokai syntax highlighting is disabled so code uses the custom theme's text and diff colors.
 Antigravity CLI inherits Rex's colors when **Color Scheme** is set to **terminal** in `/config`.
 
@@ -162,7 +183,7 @@ Antigravity CLI inherits Rex's colors when **Color Scheme** is set to **terminal
 - **`codemode`:** runs JavaScript tool calls in Claude Code.
   Scripts run in a Node child under `--permission` and call tools through `$.tool.call` so hooks and permission checks still apply.
   Test with `claude plugin test` and `node --test runner/runner.test.mjs` inside the mod folder.
-- **`bold-color`:** draws bold reply text in Heliotrope Haze blue.
+- **`bold-color`:** draws bold reply text in Tokyo Night blue.
 - **`tool-row-color`:** keeps running and folded tool rows in the main text color instead of grey.
 - **`session-relaunch`:** works with the `claude` shell wrapper to resume sessions cleanly.
 
@@ -172,6 +193,7 @@ Codex's `stow/codex/.codex/hooks.json` runs the shared scripts in `stow/codex/.c
 On first run on either macOS or Linux (`agentbox`), verify `hooks = true` under `[features]` in the local `~/.codex/config.toml` and review and trust the expected hooks via `/hooks`.
 
 - **Claude Code** links to those scripts from its hooks directory.
+- **Grok Build** runs those scripts through its own shell and file edit hooks.
 - **Antigravity CLI** links to those scripts through `stow/antigravity/.gemini/config/hooks.json` and the `agy-pretool-guardrail.sh` adapter, which translates Antigravity's `PreToolUse` JSON contract and fails closed on errors.
   Interactive `agy` sessions in Bash and Fish pass `--dangerously-skip-permissions` automatically unless you invoke a subcommand (like `agy models`) or pass `--mode` or `--sandbox`.
 - **Rails rules:** schema and lockfile edits are blocked, destructive `db:` tasks require `RAILS_ENV=test`, and production Rails commands are blocked.

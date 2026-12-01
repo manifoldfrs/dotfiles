@@ -80,6 +80,11 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && [ -f "$DOTFILES_DIR/stow/codex/.codex/AGENTS.md" ] \
     && [ -L "$DOTFILES_DIR/stow/claude/.claude/AGENTS.md" ] \
     && cmp "$STOW_TEST_HOME/.codex/AGENTS.md" "$STOW_TEST_HOME/.claude/AGENTS.md" \
+    && [ ! -L "$STOW_TEST_HOME/.grok/config.toml" ] \
+    && cmp "$STOW_TEST_HOME/.grok/config.toml" "$DOTFILES_DIR/stow/grok/.grok/config.toml" \
+    && cmp "$STOW_TEST_HOME/.grok/AGENTS.md" "$STOW_TEST_HOME/.codex/AGENTS.md" \
+    && cmp "$STOW_TEST_HOME/.grok/rules/pstack-models.md" "$STOW_TEST_HOME/.codex/pstack-models.md" \
+    && [ -L "$STOW_TEST_HOME/.grok/hooks/guardrails.json" ] \
     && [ ! -L "$STOW_TEST_HOME/.pi/agent/mcp.json" ] \
     && grep -Fxq '{}' "$STOW_TEST_HOME/.pi/agent/mcp.json" \
     && [ ! -e "$STOW_TEST_HOME/.config/opencode" ] \

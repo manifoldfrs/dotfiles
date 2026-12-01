@@ -79,7 +79,8 @@ _Avoid_: Skill copy
 
 **Global agent rules**:
 User-scoped instructions shared across repositories and imported by supported coding-agent harnesses.
-The canonical tracked file is `stow/codex/.codex/AGENTS.md`; the Claude Code Stow package exposes it through relative symlinks.
+The canonical tracked file is `stow/codex/.codex/AGENTS.md`.
+The Claude Code and Grok Build Stow packages expose it through relative symlinks.
 _Avoid_: Project rules
 
 **Project rules**:

@@ -1,0 +1,9 @@
+[models]
+default = "gemini-4-neon"
+default_reasoning_effort = "medium"
+
+[ui]
+theme = "tokyonight"
+
+[ui.status_line]
+type = "builtin"

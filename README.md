@@ -27,7 +27,7 @@ Each folder under `stow/` is a package that mirrors `$HOME`, so `stow/nvim/.conf
 | Primary agent harness | Codex | Owns global rules and guardrail hooks in `stow/codex/.codex/` and shared skills in `stow/codex/skills/shared/` |
 | Council reviewers | Codex CLI, Claude Code, Antigravity CLI | Codex runs each model through its own command-line tool |
 
-Rex, Neovim, Codex, Claude Code and Antigravity CLI use **Heliotrope Haze** colors.
+Rex, Neovim, Codex, Claude Code, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
 Antigravity CLI inherits the Rex palette with its **Terminal** color scheme.
 The terminal font is **MonoLisaCode 14 pt** where the app allows it.
 Rex is the exception because its theme and font live in app settings rather than `init.lua` (see [docs/rex.md](docs/rex.md#app-settings-one-time-per-machine)).
@@ -242,6 +242,7 @@ Pstack also uses Gemini 4 Neon High for its `judgment and prose` role in multi-p
 Use [`$bro-neon`](docs/agents.md#shared-skill-catalog) for a paste-ready Antigravity prompt when you want Neon to rewrite a reply.
 The tracked macOS Codex config disables routine command approvals and the filesystem sandbox while keeping guardrail hooks enabled.
 Codex and Claude Code share the global `AGENTS.md`, shell guardrails, skill catalog, and MCP definitions.
+[Grok Build](docs/agents.md#grok-build) uses the shared rules and guardrails, and discovers the shared skills, Pstack, and MCP registrations.
 [Antigravity runs Neon through its own CLI](docs/agents.md#harness-roles).
 
 To resume a Codex session from the terminal:

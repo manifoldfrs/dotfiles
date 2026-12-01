@@ -135,7 +135,7 @@
   "channelsEnabled": false,
   "timeFormat": "24-hour-utc",
   "skipDangerousModePermissionPrompt": true,
-  "theme": "custom:heliotrope-haze",
+  "theme": "custom:tokyonight-night",
   "editorMode": "normal",
   "verbose": false,
   "preferredNotifChannel": "ghostty",

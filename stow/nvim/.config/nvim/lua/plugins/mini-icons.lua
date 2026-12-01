@@ -52,30 +52,6 @@ return {
     mini_icons.setup(vim.tbl_extend("force", opts, { directory = directory }))
   end,
   init = function()
-    local icon_colors = {
-      MiniIconsAzure = "#97b2f8",
-      MiniIconsBlue = "#7a9bf5",
-      MiniIconsCyan = "#82e0ef",
-      MiniIconsGreen = "#72e0aa",
-      MiniIconsGrey = "#dcd2ee",
-      MiniIconsOrange = "#fed98c",
-      MiniIconsPurple = "#da9ff6",
-      MiniIconsRed = "#f66e93",
-      MiniIconsYellow = "#fdca6a",
-    }
-
-    local function apply_icon_colors()
-      for group, fg in pairs(icon_colors) do
-        vim.api.nvim_set_hl(0, group, { fg = fg })
-      end
-    end
-
-    apply_icon_colors()
-    vim.api.nvim_create_autocmd("ColorScheme", {
-      group = vim.api.nvim_create_augroup("mini_icons_palette", { clear = true }),
-      callback = apply_icon_colors,
-    })
-
     -- Plugins that ask for nvim-web-devicons get mini.icons instead.
     package.preload["nvim-web-devicons"] = function()
       require("mini.icons").mock_nvim_web_devicons()
