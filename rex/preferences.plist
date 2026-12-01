@@ -10,6 +10,8 @@
 	<string>snappy</string>
 	<key>Workspace.appIcon</key>
 	<string>shell</string>
+	<key>Workspace.appIconVisibility</key>
+	<string>dockOnly</string>
 	<key>Workspace.appearance</key>
 	<string>dark</string>
 	<key>Workspace.customThemes</key>
@@ -88,12 +90,14 @@
 	<false/>
 	<key>Workspace.sidebarPosition</key>
 	<string>left</string>
+	<key>Workspace.tabBarEdge</key>
+	<string>top</string>
 	<key>Workspace.tabIconCount</key>
-	<integer>3</integer>
+	<integer>5</integer>
 	<key>Workspace.tabIconTintMode</key>
 	<string>off</string>
 	<key>Workspace.tabStyle</key>
-	<string>vertical</string>
+	<string>horizontal</string>
 	<key>Workspace.tabsFillAvailableSpace</key>
 	<true/>
 	<key>Workspace.terminalCopyOnSelect</key>
