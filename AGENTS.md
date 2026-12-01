@@ -4,7 +4,7 @@
 This repository manages personal macOS dotfiles and setup automation.
 It includes shell bootstrap scripts, Neovim Lua config, MCP configuration, and Docker-based validation.
 This file is the top-level guide for coding agents working in `/Users/frshbb/code/personal/dotfiles`.
-Read `CONTEXT.md` when work changes the tracked-to-live configuration lifecycle, skill ownership, or cross-harness agent setup.
+Read `GLOSSARY.md` when work changes the tracked-to-live configuration lifecycle, skill ownership, or cross-harness agent setup.
 
 ## Working in this repository
 

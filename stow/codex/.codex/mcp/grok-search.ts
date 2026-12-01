@@ -17,6 +17,7 @@ interface SearchEvent {
   data?: string
   stopReason?: string
   rawInput?: { variant?: string; backend?: boolean }
+  content?: { content?: { text?: string } }[]
 }
 
 function readSearchResult(stdout: string, tools: (keyof typeof searchVariants)[]) {
@@ -36,11 +37,13 @@ function readSearchResult(stdout: string, tools: (keyof typeof searchVariants)[]
       event.type === 'tool_call' && (event.toolName === tool
         || (event.rawInput?.backend === true && event.rawInput.variant === searchVariants[tool])),
     )
-    const completed = calls.some(call => call.status === 'completed' || events.some(event =>
-      call.toolCallId && event.type === 'tool_call_update'
-        && event.toolCallId === call.toolCallId && event.status === 'completed',
-    ))
-    if (!completed) throw new Error(`Grok did not report a completed ${tool} call.`)
+    const updates = events.filter(event => event.type === 'tool_call_update'
+      && calls.some(call => call.toolCallId && call.toolCallId === event.toolCallId))
+    if (calls.some(call => call.status === 'completed') || updates.some(update => update.status === 'completed')) continue
+    if (tool === 'x_search' && updates.some(update => update.status === 'failed' && update.content?.some(
+      item => item.content?.text === 'X search is not available for this account.',
+    ))) throw new Error('X search is not available for the account signed in to Grok Build.')
+    throw new Error(`Grok did not report a completed ${tool} call.`)
   }
 
   const text = events.filter(event => event.type === 'text').map(event => event.data ?? '').join('').trim()
@@ -61,6 +64,8 @@ export async function runGrokSearch(request: XaiSearchRequest<string | undefined
   const args = [
     '--no-auto-update', '--no-memory', '--no-subagents', '--sandbox', 'read-only',
     '--permission-mode', 'dontAsk', '--output-format', 'streaming-json',
+    '--tools', tools.map(tool => tool === 'x_search' ? 'XSearch' : tool).join(','),
+    '--deny', 'MCPTool(*)',
   ]
   if (request.model !== undefined) args.push('--model', request.model)
   if (request.maxTurns !== undefined) args.push('--max-turns', String(request.maxTurns))
@@ -68,14 +73,11 @@ export async function runGrokSearch(request: XaiSearchRequest<string | undefined
   const cwd = await mkdtemp(join(tmpdir(), 'codex-xai-search-'))
   try {
     const prompt = join(cwd, 'query.txt')
-    const agent = join(cwd, 'search.md')
-    await writeFile(prompt, request.query, { mode: 0o600 })
-    await writeFile(agent, [
-      '---', 'name: codex-xai-search', 'description: Search for source links',
-      `tools: ${JSON.stringify(tools)}`, 'mcpServers: []', '---',
-      'Use the enabled search tools to answer the query and cite the source URLs.',
+    await writeFile(prompt, [
+      `Use these search tools: ${tools.join(', ')}. Cite the source URLs in your answer.`,
+      '', request.query,
     ].join('\n'), { mode: 0o600 })
-    args.push('--agent', agent, '--prompt-file', prompt)
+    args.push('--prompt-file', prompt)
     let stdout: string
     try {
       ({ stdout } = await execute(executable, args, {

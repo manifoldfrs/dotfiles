@@ -1,5 +1,5 @@
 [models]
-default = "gemini-4-neon"
+default = "grok-4.7"
 default_reasoning_effort = "medium"
 
 [ui]

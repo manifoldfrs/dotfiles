@@ -4,7 +4,7 @@
 
 Every shared skill in `stow/codex/skills/shared/`, linked into `~/.agents/skills/`, `~/.claude/skills/`, and `~/.gemini/config/skills/`.
 "Invoked by: you" means the skill only runs when you type its name; "you or agents" means agents can also start it from its description.
-Owner comes from `.skill-sources.tsv`; see [CONTEXT.md](../CONTEXT.md) for the terms.
+Owner comes from `.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the terms.
 
 | Skill | Invoked by | Owner | What it does |
 | --- | --- | --- | --- |

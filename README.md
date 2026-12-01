@@ -14,7 +14,7 @@ Each folder under `stow/` is a package that mirrors `$HOME`, so `stow/nvim/.conf
 | [docs/agents.md](docs/agents.md) | Codex, Council, Claude Code, Antigravity, shared rules and skills, and guardrails. |
 | [docs/skills.md](docs/skills.md) | Generated catalog of shared agent skills and ownership. |
 | [mcp/README.md](mcp/README.md) | Shared MCP servers, Codex-owned Jev and X search, harness sync, Claude Code import, and API keys. |
-| [CONTEXT.md](CONTEXT.md) | Glossary for the configuration lifecycle (*tracked source*, *live configuration*, *apply*, *capture*) and agent terms. |
+| [GLOSSARY.md](GLOSSARY.md) | Glossary for the configuration lifecycle (*tracked source*, *live configuration*, *apply*, *capture*) and agent terms. |
 | [AGENTS.md](AGENTS.md) | Repository guide and validation checks for coding agents working in this repo. |
 
 ## The stack
@@ -243,6 +243,7 @@ Use [`$bro-neon`](docs/agents.md#shared-skill-catalog) for a paste-ready Antigra
 The tracked macOS Codex config disables routine command approvals and the filesystem sandbox while keeping guardrail hooks enabled.
 Codex and Claude Code share the global `AGENTS.md`, shell guardrails, skill catalog, and MCP definitions.
 [Grok Build](docs/agents.md#grok-build) uses the shared rules and guardrails, and discovers the shared skills, Pstack, and MCP registrations.
+Its hook configuration is installed as a regular file so the read-only sandbox can start.
 [Antigravity runs Neon through its own CLI](docs/agents.md#harness-roles).
 
 To resume a Codex session from the terminal:

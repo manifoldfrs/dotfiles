@@ -83,15 +83,25 @@ test('Codex uses a completed Grok X search without an API key', { timeout: 5_000
   mkdirSync(join(grokHome, 'bin'))
   writeFileSync(join(grokHome, 'bin/grok'), `#!/bin/sh
 case " $* " in
-  *" --model grok-4.7-build-fast --agent "*) expected="Find a post with the specified model" ;;
+  *" --model grok-4.7-build-fast --prompt-file "*) expected="Find a post with the specified model" ;;
   *" --model "*) exit 1 ;;
-  *" --agent "*) expected="Find a recent post" ;;
+  *" --prompt-file "*) expected="Find a recent post" ;;
   *) exit 1 ;;
 esac
-while [ "$1" != "--agent" ] && [ "$#" -gt 0 ]; do shift; done
-grep -Fq 'tools: ["x_search"]' "$2" || exit 1
+case " $* " in
+  *" --tools XSearch --deny MCPTool(*) "*) ;;
+  *) exit 1 ;;
+esac
 while [ "$1" != "--prompt-file" ] && [ "$#" -gt 0 ]; do shift; done
-[ "$(cat "$2")" = "$expected" ] || exit 1
+query="$(tail -n 1 "$2")"
+if [ "$query" = "Find a post without X search access" ]; then
+  printf '%s\\n' \
+    '{"type":"tool_call","toolName":"x_search","toolCallId":"x"}' \
+    '{"type":"tool_call_update","toolCallId":"x","status":"failed","content":[{"content":{"text":"X search is not available for this account."}}]}' \
+    '{"type":"end","stopReason":"end_turn"}'
+  exit 0
+fi
+[ "$query" = "$expected" ] || exit 1
 if [ "$expected" = "Find a recent post" ]; then
   printf '%s\\n' '{"type":"tool_call","toolName":"X search:","toolCallId":"x","rawInput":{"variant":"XSearch","backend":true}}'
   printf '%s\\n' '{"type":"tool_call_update","toolCallId":"x","status":"completed"}'
@@ -120,4 +130,10 @@ printf '%s\\n' \
     arguments: { query: 'Find a post with the specified model', model: 'grok-4.7-build-fast' },
   })
   assert.equal(override.result.isError, false)
+
+  const unavailable = await rpc(5, 'tools/call', {
+    name: TOOL_NAME, arguments: { query: 'Find a post without X search access' },
+  })
+  assert.equal(unavailable.result.isError, true)
+  assert.match(unavailable.result.content[0].text, /not available for the account signed in/)
 })

@@ -67,6 +67,7 @@ For existing installations, copy the desired server changes from the template in
   Send only the evidence the judgment needs and follow the Jev skill's data handling rules.
 - **`xai-search`:** Make `node` available on Codex's launch PATH, install [Grok Build](https://x.ai/build), and run `grok login` to use the signed-in CLI from Codex.
   The signed-in CLI uses the default reported by `grok models` unless the caller supplies a model.
+  The connector uses the read-only sandbox and enables only the requested Grok search tools.
   The Grok Build route requires a completed search event for every requested source.
   For exact date, handle, media, or domain filters and output-token caps, set `XAI_API_KEY` in Codex's launch environment to select the direct [xAI Responses API](https://docs.x.ai/developers/tools/x-search) route.
   The API route defaults to `grok-4.7` and uses API billing.

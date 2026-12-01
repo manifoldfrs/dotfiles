@@ -136,7 +136,7 @@ Root steps go through `ssh root@agentbox`, because `frshbb` has no sudo.
 ## Phase 7: Docs and tests
 
 - [x] README: stack table (Rex default, Ghostty fallback), Rex key bindings, stow command lists, the app settings checklist from Phase 3, the `agentbox` Rex server section, and the Ghostty Shift+Cmd link-click note.
-- [x] `AGENTS.md` repository layout, plus `CONTEXT.md` if the configuration lifecycle changes.
+- [x] `AGENTS.md` repository layout, plus `GLOSSARY.md` if the configuration lifecycle changes.
 - [x] Add a Rex note to `docs/plans/remote-agent-server.md`.
 - [x] `test/run_tests.sh`: content checks for `init.lua` (prefix, `agentbox` host) and the server files, like the existing Ghostty checks.
 - [x] Change the bootstrap closing message from "Restart Ghostty" to Rex.

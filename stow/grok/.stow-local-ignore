@@ -1,1 +1,2 @@
 ^/\.grok/config\.toml$
+^/\.grok/hooks/guardrails\.json$

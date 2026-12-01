@@ -52,7 +52,7 @@ render() {
     printf '# Skills\n\n'
     printf 'Every shared skill in `stow/codex/skills/shared/`, linked into `~/.agents/skills/`, `~/.claude/skills/`, and `~/.gemini/config/skills/`.\n'
     printf '"Invoked by: you" means the skill only runs when you type its name; "you or agents" means agents can also start it from its description.\n'
-    printf 'Owner comes from `.skill-sources.tsv`; see [CONTEXT.md](../CONTEXT.md) for the terms.\n\n'
+    printf 'Owner comes from `.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the terms.\n\n'
     printf '| Skill | Invoked by | Owner | What it does |\n'
     printf '| --- | --- | --- | --- |\n'
     local skill_md

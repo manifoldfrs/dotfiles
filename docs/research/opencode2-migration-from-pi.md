@@ -50,7 +50,7 @@ This repository is already well positioned for skills because OpenCode 2 directl
    **Action:** Let the project rules work as-is, and create a deliberate OpenCode global adapter later rather than pointing V2 at Pi's file through the inactive `instructions` setting.
 
 5. **Claim:** The shared skill catalog is the lowest-risk migration category.
-   **Sources:** [V2 skills](https://opencode.ai/v2/docs/skills/), [`scripts/stow.sh`](../../../../../code/personal/dotfiles/scripts/stow.sh), [`CONTEXT.md`](../../../../../code/personal/dotfiles/CONTEXT.md).
+   **Sources:** [V2 skills](https://opencode.ai/v2/docs/skills/), [`scripts/stow.sh`](../../../../../code/personal/dotfiles/scripts/stow.sh), [`GLOSSARY.md`](../../../../../code/personal/dotfiles/GLOSSARY.md).
    **Support:** Direct evidence says V2 directly discovers global `~/.agents/skills`.
    **Repository evidence:** The `agents` Stow package already owns `stow/agents/.agents/skills`, and `scripts/stow.sh` targets `~/.agents/skills` as the shared skill catalog.
    **Confidence:** High.

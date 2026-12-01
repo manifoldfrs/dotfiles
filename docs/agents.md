@@ -1,7 +1,7 @@
 # AI Agent Harnesses
 
 Codex is the primary harness, with Claude Code for Opus and Fable and Antigravity CLI for Gemini Neon.
-See [CONTEXT.md](../CONTEXT.md) for the terminology used here, [docs/skills.md](skills.md) for the generated skill catalog, and [mcp/README.md](../mcp/README.md) for MCP server details.
+See [GLOSSARY.md](../GLOSSARY.md) for the terminology used here, [docs/skills.md](skills.md) for the generated skill catalog, and [mcp/README.md](../mcp/README.md) for MCP server details.
 
 ## Harness roles
 
@@ -91,14 +91,16 @@ Start a fresh Codex task to pick up model sheet changes.
 
 ## Grok Build
 
-`./scripts/stow.sh apply` links the shared rules, Pstack model sheet, and guardrails into `~/.grok/`.
-It seeds a missing `config.toml` with Gemini 4 Neon at medium reasoning, the Tokyo Night theme, and Grok's built-in status line.
+`./scripts/stow.sh apply` links the shared rules, Pstack model sheet, and guardrail script into `~/.grok/`.
+It installs the guardrail JSON as a regular file because the read-only sandbox rejects symlinked hook configuration.
+It seeds a missing `config.toml` with Grok 4.7 at medium reasoning, the Tokyo Night theme, and Grok's built-in status line.
 Grok saves preferences to that machine-local file and Stow preserves it on subsequent applies.
 The Bash login environment also defaults `GROK_THEME` to `tokyonight` because Grok can fall back to Grok Day at startup.
 Rex supplies the terminal font.
 Grok's [built-in themes](https://docs.x.ai/build/features/theming) supply its interface and syntax colors.
 
 Grok discovers shared skills from `~/.agents/skills` and picks up Pstack and user MCP registrations from Claude Code.
+Claude Code directs built-in web search and fetch to its configured MCPs through a hook scoped to Claude Code.
 Use `grok inspect` to see which rules, skills, plugins, hooks, and MCP servers a session can load.
 Use `grok mcp list-tools SERVER` to verify a connection.
 Ref and Exa use `REF_API_KEY` and `EXA_API_KEY` in Grok's launch environment.
@@ -127,7 +129,7 @@ Stow apply repairs old shared skill links that still point to the retired Pi pac
 Use `$bro` to simplify the previous reply in the current chat.
 In Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 Neon Medium through the signed-in Antigravity CLI, and get the explanation back in the current chat.
 
-- Ownership and archive exclusions are recorded in `stow/codex/skills/shared/.skill-sources.tsv`; see [CONTEXT.md](../CONTEXT.md) for the ownership terms.
+- Ownership and archive exclusions are recorded in `stow/codex/skills/shared/.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the ownership terms.
 - `local` skills are never overwritten by sync, and `excluded` skills are never restored.
 - Plannotator's own skills are excluded because its installer owns them (run by bootstrap).
 - A new machine gets the tracked snapshot from `./scripts/stow.sh apply` without fetching upstream catalogs.

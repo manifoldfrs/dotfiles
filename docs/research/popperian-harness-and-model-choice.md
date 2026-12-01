@@ -181,7 +181,7 @@ These thresholds are my judgment, not measured values, and they should be revise
 Fixed in tracked config on 2026-11-06, with the veto and the default taking effect once OpenCode is applied and its service restarted:
 
 - **OpenCode had no bash veto.** The new `guardrails` plugin runs `block-dangerous-bash.sh` on OpenCode's `shell` tool. In real runs, `git add -p` ran on both Sol and Opus before the fix and was refused on both after it.
-- **OpenCode's default contradicted `CONTEXT.md`.** The default is back to `openai/gpt-6.1-sol-fast`.
+- **OpenCode's default contradicted `GLOSSARY.md`.** The default is back to `openai/gpt-6.1-sol-fast`.
 - **`sol-loop` could settle a dispute without a test.** A disputed blocker or should now needs a test or repro when one can exercise the claim.
 
 Still open:

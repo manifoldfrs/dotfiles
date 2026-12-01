@@ -228,11 +228,12 @@ backup_codex_stow_targets() {
     done
 }
 
-ensure_local_agent_config() (
+ensure_local_agent_file() (
     local package=$1
-    local config_dir="$HOME/.$package"
-    local target="$config_dir/config.toml"
-    local source="$STOW_DIR/$package/.$package/config.toml"
+    local relative=$2
+    local target="$HOME/.$package/$relative"
+    local source="$STOW_DIR/$package/.$package/$relative"
+    local target_dir
     local temp_dir
     local temp
     local migrate=0
@@ -251,8 +252,9 @@ ensure_local_agent_config() (
     fi
 
     umask 077
-    temp_dir="$(mktemp -d "$config_dir/.config-seed.XXXXXXXX")"
-    temp="$temp_dir/config.toml"
+    target_dir="$(dirname "$target")"
+    temp_dir="$(mktemp -d "$target_dir/.config-seed.XXXXXXXX")"
+    temp="$temp_dir/$(basename "$target")"
     trap 'rm -f "$temp"; rmdir "$temp_dir"' EXIT
     cp "$source" "$temp"
     if [ "$migrate" -eq 1 ] && is_stow_managed_link "$target" && [ ! -d "$target" ]; then
@@ -261,7 +263,7 @@ ensure_local_agent_config() (
         return
     fi
 
-    if ln "$temp" "$config_dir" 2>/dev/null; then
+    if ln "$temp" "$target_dir" 2>/dev/null; then
         info "Seeded local $package config: $target"
     elif [ ! -e "$target" ] && [ ! -L "$target" ]; then
         error "Could not seed local $package config: $target"
@@ -499,8 +501,9 @@ apply_dotfiles() {
         restore_backed_up_targets
         error "Stow failed; restored the files this run moved aside."
     fi
-    ensure_local_agent_config codex
-    ensure_local_agent_config grok
+    ensure_local_agent_file codex config.toml
+    ensure_local_agent_file grok config.toml
+    ensure_local_agent_file grok hooks/guardrails.json
     ensure_shared_skill_folder_links
     ensure_bash_link
 }

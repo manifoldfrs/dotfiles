@@ -23,16 +23,22 @@
     "allow": [
       "mcp__jev__*"
     ],
-    "deny": [
-      "WebFetch",
-      "WebSearch"
-    ],
     "defaultMode": "bypassPermissions"
   },
   "model": "opus",
   "disableClaudeAiConnectors": true,
   "hooks": {
     "PreToolUse": [
+      {
+        "matcher": "WebSearch|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -z \"${GROK_HOOK_EVENT:-}\" ]; then echo 'Use the configured web search or fetch MCP instead.' >&2; exit 2; fi",
+            "timeout": 5
+          }
+        ]
+      },
       {
         "matcher": "Edit|Write|MultiEdit",
         "hooks": [

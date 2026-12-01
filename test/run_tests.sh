@@ -64,6 +64,9 @@ mkdir -p "$STOW_TEST_HOME/.pi/agent"
 printf '%s\n' '{}' >"$STOW_TEST_HOME/.pi/agent/mcp.json"
 ln -s "$(command -v stow)" "$STOW_TEST_BIN/stow"
 if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./scripts/stow.sh apply >/tmp/stow-default.log 2>&1 \
+    && [ -f "$STOW_TEST_HOME/.grok/hooks/guardrails.json" ] \
+    && [ ! -L "$STOW_TEST_HOME/.grok/hooks/guardrails.json" ] \
+    && ln -sf "$DOTFILES_DIR/stow/grok/.grok/hooks/guardrails.json" "$STOW_TEST_HOME/.grok/hooks/guardrails.json" \
     && HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./scripts/stow.sh apply >>/tmp/stow-default.log 2>&1 \
     && [ -L "$STOW_TEST_HOME/.bash_profile" ] \
     && [ -L "$STOW_TEST_HOME/.bashrc" ] \
@@ -84,7 +87,8 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && cmp "$STOW_TEST_HOME/.grok/config.toml" "$DOTFILES_DIR/stow/grok/.grok/config.toml" \
     && cmp "$STOW_TEST_HOME/.grok/AGENTS.md" "$STOW_TEST_HOME/.codex/AGENTS.md" \
     && cmp "$STOW_TEST_HOME/.grok/rules/pstack-models.md" "$STOW_TEST_HOME/.codex/pstack-models.md" \
-    && [ -L "$STOW_TEST_HOME/.grok/hooks/guardrails.json" ] \
+    && [ ! -L "$STOW_TEST_HOME/.grok/hooks/guardrails.json" ] \
+    && cmp "$STOW_TEST_HOME/.grok/hooks/guardrails.json" "$DOTFILES_DIR/stow/grok/.grok/hooks/guardrails.json" \
     && [ ! -L "$STOW_TEST_HOME/.pi/agent/mcp.json" ] \
     && grep -Fxq '{}' "$STOW_TEST_HOME/.pi/agent/mcp.json" \
     && [ ! -e "$STOW_TEST_HOME/.config/opencode" ] \
