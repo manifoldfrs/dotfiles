@@ -46,7 +46,7 @@ plannotator-annotate	excluded
 plannotator-last	excluded
 plannotator-review	excluded
 plannotator-tui	excluded
-pr	excluded
+pr	local
 prototype	excluded
 prove	excluded
 quiz-me	excluded
