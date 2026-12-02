@@ -14,6 +14,8 @@
 	<string>dockOnly</string>
 	<key>Workspace.appearance</key>
 	<string>dark</string>
+	<key>Workspace.cursorShadersEnabled</key>
+	<false/>
 	<key>Workspace.customThemes</key>
 	<data>
 	W3sicGFsZXR0ZSI6eyJzZWxlY3Rpb25CYWNrZ3JvdW5kIjp7ImJsdWUiOjAuMzQxMTc2
@@ -114,6 +116,8 @@
 	<string>automatic</string>
 	<key>Workspace.terminalPaddingColor</key>
 	<string>extend</string>
+	<key>Workspace.terminalSmoothScrolling</key>
+	<true/>
 	<key>Workspace.terminalUseThemePalette</key>
 	<true/>
 	<key>Workspace.terminalUsesDisplayP3</key>
