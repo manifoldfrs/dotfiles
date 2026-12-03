@@ -75,6 +75,33 @@ For existing installations, copy the desired server changes from the template in
   Send only the evidence the judgment needs and follow the Jev skill's data handling rules.
 - **ChatGPT app servers:** The app manages its `node_repl` and `computer-use` entries in the local config.
 
+### X search in Codex
+
+After you set `X_API_AUTHORIZATION` and configure the `x` server, launch Codex from Rex with:
+
+```bash
+bash -lc 'exec codex --no-daemon'
+```
+
+The Bash login loads `~/.config/bash/local.bash` and `--no-daemon` starts a Codex server with that environment.
+Ask Codex to search public posts using the local `x` MCP server to verify the connection.
+
+If plain `codex` warns that `x` is logged out, it may be reusing a background server that started before you added the token.
+Refreshing Fish updates the terminal's environment, but the existing server keeps its own environment.
+Once any work using the shared server has finished, restart it from a Bash login shell and open a new Codex session:
+
+```bash
+bash -lc 'exec codex app-server daemon restart'
+bash -lc 'exec codex'
+```
+
+If the shared server still reports an authentication error, use the `--no-daemon` command above.
+See the [Codex daemon environment issue](https://github.com/openai/codex/issues/60579).
+
+Skip `codex mcp login x` for this setup.
+That command starts OAuth, while this registration uses the app-only Bearer token.
+See the [X app-only Bearer setup](https://github.com/xdevplatform/docs/blob/main/tools/mcp.mdx#app-only-bearer-setup-read-only).
+
 ### Excalidraw in Codex
 
 Ask Codex to draw a diagram in Excalidraw.
