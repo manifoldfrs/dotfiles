@@ -236,6 +236,7 @@ Scripts and agent shell commands still use Bash; stay in Bash for a pane with `D
 ### AI agents
 
 Codex is the primary harness and runs Council reviews through Codex CLI, Claude Code, and Antigravity CLI.
+See [Codex terminal shortcuts](docs/agents.md#codex-terminal-shortcuts) for the reasoning and transcript key bindings.
 Codex hosts pstack directly through the Open Pstack plugin ([docs/agents.md](docs/agents.md#pstack-in-codex)).
 The [pstack PR watcher launcher](docs/agents.md#pstack-in-codex) keeps its dependencies outside the plugin directory.
 It pairs GPT-6.2 Sol High and Opus 5.5 High for Arena candidate work, Architect, and Interrogate with read-only Gemini 4 Neon High through Antigravity CLI.

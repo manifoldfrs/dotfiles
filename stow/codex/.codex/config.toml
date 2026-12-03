@@ -6,6 +6,16 @@ model_reasoning_effort = "medium"
 theme = "tokyonight-frsh"
 status_line = ["model-with-reasoning", "current-dir", "thread-name", "context-used"]
 
+[tui.keymap.chat]
+increase_reasoning_effort = "ctrl-t"
+decrease_reasoning_effort = "ctrl-shift-t"
+
+[tui.keymap.global]
+open_transcript = "ctrl-alt-t"
+
+[tui.keymap.pager]
+close_transcript = "ctrl-alt-t"
+
 [mcp_servers.jev]
 command = "npx"
 args = ["-y","@jkudish/jev-mcp@0.15.0"]

@@ -30,6 +30,18 @@ Run `/statusline` in Codex to customize the footer.
 
 Codex can draw and read edits on a [local Excalidraw canvas](../mcp/README.md#excalidraw-in-codex).
 
+### Codex terminal shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+T` | Raise reasoning effort one level. |
+| `Ctrl+Shift+T` | Lower reasoning effort one level. |
+| `Ctrl+Alt+T` | Open or close the transcript. |
+
+The shortcuts stop at either end of the effort range.
+New setups get these bindings from the [tracked template](../stow/codex/.codex/config.toml).
+For an existing setup, merge the three `[tui.keymap.*]` tables from the template into `~/.codex/config.toml` and reopen or resume Codex.
+
 ### Resuming sessions
 
 | Command | Behavior |
