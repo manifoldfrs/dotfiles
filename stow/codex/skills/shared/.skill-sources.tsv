@@ -10,7 +10,7 @@ cloudflare-composition-root	excluded
 code-review	excluded
 codebase-design	excluded
 coding-standards	local
-coding-standards-go	excluded
+coding-standards-go	local
 coding-standards-kotlin	excluded
 coding-standards-rust	excluded
 coding-standards-swift	excluded
