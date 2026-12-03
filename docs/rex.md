@@ -40,6 +40,7 @@ Press `Ctrl-a Ctrl-a` to send a literal `Ctrl-a`.
 | `Ctrl-a b`, `Ctrl-a r`, `Ctrl-a ?` | Toggle sidebar, reload config, command palette |
 | `Ctrl-a a`, `Ctrl-a A`, `Ctrl-a m` | Annotate copied selection, copy annotations as agent context, manage annotations |
 | `Ctrl-h/j/k/l` | Move between Neovim splits and Rex panes |
+| `Ctrl+T` | Cycle GPT-6.2 Sol reasoning in the Codex CLI when its [reasoning footer](agents.md#codex-terminal-shortcuts) is visible. |
 
 Annotations reuse Herdr's `herdr-annotate` binary through the `rex-annotate` helper.
 Bootstrap installs this plugin, or you can run `herdr plugin install plannotator/herdr-annotate --yes`.

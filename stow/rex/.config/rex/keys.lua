@@ -58,3 +58,37 @@ for _, pair in ipairs(resize_keys) do
 end
 rex.bind("resize/=", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
+
+rex.bind("ctrl+t", function(ctx)
+  local terminal = "com.superlogical.terminal"
+  local target = { block_id = ctx.block_id }
+  local process = rex.block.call(terminal, "process", target)
+  if not process or not process.foreground or process.foreground.name ~= "codex" then
+    return false
+  end
+
+  local screen = rex.block.call(terminal, "format", { block_id = ctx.block_id, format = "text", trim = true })
+  local bottom = screen and screen.content and screen.content:sub(-2048)
+  local footer = bottom and bottom:match("([^\n]+\n[^\n]*\n?%s*)$")
+  if not footer or not footer:match("^ +GPT%-6%.2%-Sol max[^\n]- · ") then
+    return false
+  end
+
+  for _ = 1, 4 do
+    local _, err = rex.call("client.key", {
+      session_id = ctx.session_id,
+      block_id = ctx.block_id,
+      key = {
+        key = "key_t",
+        mods = "shift+ctrl",
+        consumed_mods = "shift",
+        text = "T",
+        unshifted_codepoint = 116,
+        action = "press",
+        composing = false,
+      },
+    })
+    if err then error(err, 0) end
+  end
+  return true
+end)

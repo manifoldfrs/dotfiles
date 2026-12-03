@@ -34,11 +34,12 @@ Codex can draw and read edits on a [local Excalidraw canvas](../mcp/README.md#ex
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+T` | Raise reasoning effort one level. |
+| `Ctrl+T` | Raise reasoning effort one level. In Rex, wrap GPT-6.2 Sol from Max to Low. |
 | `Ctrl+Shift+T` | Lower reasoning effort one level. |
 | `Ctrl+Alt+T` | Open or close the transcript. |
 
-The shortcuts stop at either end of the effort range.
+The Rex wraparound reads the model and effort from the Codex footer, so keep `model-with-reasoning` in your status line.
+Select Ultra separately through `/model` when available.
 New setups get these bindings from the [tracked template](../stow/codex/.codex/config.toml).
 For an existing setup, merge the three `[tui.keymap.*]` tables from the template into `~/.codex/config.toml` and reopen or resume Codex.
 
