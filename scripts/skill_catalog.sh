@@ -29,7 +29,11 @@ frontmatter() {
             next
         }
         { block = 0 }
-        /^name:/ { name = $0; sub(/^name:[[:space:]]*/, "", name) }
+        /^name:/ {
+            name = $0
+            sub(/^name:[[:space:]]*/, "", name)
+            gsub(/^"|"$/, "", name)
+        }
         /^disable-model-invocation:[[:space:]]*true/ { manual = 1 }
         /^description:/ {
             value = $0
