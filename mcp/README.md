@@ -5,7 +5,7 @@ Model Context Protocol (MCP) server configurations shared across coding-agent ha
 ## Source of truth and sync
 
 [`shared/servers.json`](shared/servers.json) defines the shared MCP servers.
-Codex owns its Jev and xAI Search entries in [`stow/codex/.codex/config.toml`](../stow/codex/.codex/config.toml).
+Codex owns its Jev, xAI Search, and Excalidraw entries in [`stow/codex/.codex/config.toml`](../stow/codex/.codex/config.toml).
 Edit shared servers there, then sync the other harnesses:
 
 - **Codex:** run `./scripts/harness_sync.sh` to regenerate the shared server blocks in the Codex template (`scripts/validate-dotfiles.sh` fails if they drift).
@@ -28,6 +28,7 @@ The Exposure column describes Codex.
 | **Chrome DevTools** | Isolated browser inspection, console, network, screenshots | Code Mode | Isolated Chrome with usage statistics disabled; never attaches to your personal browser profile |
 | **Superlogical** | Rex Beta docs, changelog, and community feedback | Code Mode | OAuth via `/mcp` after registering |
 | **xai-search** (Codex) | Live X posts and web search | Direct (and Code Mode) | Grok Build sign-in or `XAI_API_KEY` |
+| **Excalidraw** (Codex) | Draw and edit diagrams on a shared local canvas | Direct (and Code Mode) | Node.js 20 or newer with `npx` on Codex’s PATH |
 
 ## API keys
 
@@ -72,6 +73,22 @@ For existing installations, copy the desired server changes from the template in
   For exact date, handle, media, or domain filters and output-token caps, set `XAI_API_KEY` in Codex's launch environment to select the direct [xAI Responses API](https://docs.x.ai/developers/tools/x-search) route.
   The API route defaults to `grok-4.7` and uses API billing.
 - **ChatGPT app servers:** The app manages its `node_repl` and `computer-use` entries in the local config.
+
+### Excalidraw in Codex
+
+Ask Codex to draw a diagram in Excalidraw.
+The first drawing command starts the [editable canvas](http://127.0.0.1:3278) on the same machine as Codex.
+You can edit the diagram in a browser and ask Codex to read your changes.
+Export a `.excalidraw` file to keep an editable copy.
+
+For an existing Codex installation, add the server and start a new Codex session.
+
+```bash
+codex mcp add excalidraw \
+  --env ENABLE_CANVAS_SYNC=true \
+  --env EXPRESS_SERVER_URL=http://127.0.0.1:3278 \
+  -- npx -y mcp-excalidraw-server@2.2.0
+```
 
 ### Claude Code
 

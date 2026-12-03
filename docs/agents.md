@@ -28,6 +28,8 @@ codex -a on-request -s workspace-write
 The terminal footer shows the percentage of the context window used once token usage is available.
 Run `/statusline` in Codex to customize the footer.
 
+Codex can draw and read edits on a [local Excalidraw canvas](../mcp/README.md#excalidraw-in-codex).
+
 ### Resuming sessions
 
 | Command | Behavior |

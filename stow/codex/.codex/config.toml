@@ -49,6 +49,14 @@ env_vars = ["XAI_API_KEY","GROK_HOME"]
 tool_timeout_sec = 310
 omit_tools_from = ["deferred"]
 
+[mcp_servers.excalidraw]
+command = "npx"
+args = ["-y","mcp-excalidraw-server@2.2.0"]
+
+[mcp_servers.excalidraw.env]
+ENABLE_CANVAS_SYNC = "true"
+EXPRESS_SERVER_URL = "http://127.0.0.1:3278"
+
 [features]
 hooks = true
 code_mode = true

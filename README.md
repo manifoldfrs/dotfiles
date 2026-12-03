@@ -266,6 +266,8 @@ codex -a on-request -s workspace-write     # restore Codex approval prompts and 
 
 See [docs/agents.md](docs/agents.md) for Council setup, Gemini 4 Neon, pstack, PR drafting, extensions/mods, guardrails, and Plannotator.
 
+See [Excalidraw in Codex](mcp/README.md#excalidraw-in-codex) for editable diagrams on a local canvas.
+
 ### Shared skills in ChatGPT Work and Codex Cloud
 
 From the dotfiles checkout, export the full shared catalog from a pinned Git commit.
