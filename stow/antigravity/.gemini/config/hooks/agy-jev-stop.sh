@@ -66,7 +66,7 @@ reason=$(jq -rs '
         | ([$events[] | select(.server == "jev" and .mcp_tool == "jev_audit") | .idx] | max // -1) as $last_audit
         | ([$events[] | select(
             .name == "search_web"
-            or (.name == "call_mcp_tool" and (.server == "exa" or .server == "Ref" or .server == "xai-search"))
+            or (.name == "call_mcp_tool" and (.server == "exa" or .server == "Ref" or .server == "x"))
           ) | .idx] | max // -1) as $last_web
         | ([$events[] | select(
             .name == "write_file"

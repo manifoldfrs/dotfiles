@@ -244,13 +244,11 @@ Check the [shared skill catalog](skills.md) for the current list.
 - **Antigravity CLI:** loads the shared `jev` skill from `~/.gemini/config/skills/` and the global Jev rules through the `global-rules` plugin.
   Its `Stop` hook (`stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh`) inspects the current turn transcript and requires one continuation pass when web fetches, code edits, or substantive evidence-backed summaries finish without the matching Jev check (`jev_screen`, `jev_verify`, `jev_gate`, or `jev_review`).
 
-### xAI search (`xai_search`)
+### X search
 
-Codex exposes `xai_search` through [Grok Build or the xAI Responses API](../mcp/README.md#codex).
-Claude Code can [register the same server](../mcp/README.md#claude-code).
-Without `XAI_API_KEY`, it uses the Grok Build CLI's own sign-in.
-Set `XAI_API_KEY` in Codex's launch environment to use exact search filters and output-token caps through the API.
-The request and response code lives in `mcp/xai-search/`.
+Codex, Claude Code, and Antigravity CLI use the [official read-only X MCP](../mcp/README.md#configured-servers) for public post search.
+Codex and Claude Code read `X_API_AUTHORIZATION` from their launch environment.
+Antigravity reads the header from its [machine-local MCP config](../mcp/README.md#antigravity-cli).
 
 ### Browser and desktop automation
 

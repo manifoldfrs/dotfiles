@@ -10,7 +10,7 @@ SHARED_MCP="$DOTFILES_DIR/mcp/shared/servers.json"
 CODEX_CONFIG="$STOW_DIR/codex/.codex/config.toml"
 JEV_SOURCE="mcp/shared/jev.ts"
 CLAUDE_JEV="$STOW_DIR/claude/.claude/mods/jev-checks/hooks/jev-shared.ts"
-CODEX_LOCAL_SERVERS="node_repl computer-use xai-search jev excalidraw"
+CODEX_LOCAL_SERVERS="node_repl computer-use jev excalidraw"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'

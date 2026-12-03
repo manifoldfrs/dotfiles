@@ -5,7 +5,7 @@ Model Context Protocol (MCP) server configurations shared across coding-agent ha
 ## Source of truth and sync
 
 [`shared/servers.json`](shared/servers.json) defines the shared MCP servers.
-Codex owns its Jev, xAI Search, and Excalidraw entries in [`stow/codex/.codex/config.toml`](../stow/codex/.codex/config.toml).
+Codex owns its Jev and Excalidraw entries in [`stow/codex/.codex/config.toml`](../stow/codex/.codex/config.toml).
 Edit shared servers there, then sync the other harnesses:
 
 - **Codex:** run `./scripts/harness_sync.sh` to regenerate the shared server blocks in the Codex template (`scripts/validate-dotfiles.sh` fails if they drift).
@@ -15,6 +15,7 @@ Edit shared servers there, then sync the other harnesses:
 | --- | --- | --- |
 | **Codex** | Machine-local `~/.codex/config.toml` | First setup copies the tracked template. Apply desired MCP changes to existing local files explicitly. |
 | **Claude Code** | `~/.claude.json` | Machine-local registrations imported by `./mcp_setup.sh install-claude` |
+| **Antigravity CLI** | `~/.gemini/config/mcp_config.json` | Machine-local registrations managed by `agy mcp` |
 
 ## Configured servers
 
@@ -27,7 +28,7 @@ The Exposure column describes Codex.
 | **Jev** | Typed judgments from TypeSafe's Jev model | Code Mode | `TYPESAFE_API_KEY`; Codex pins the MCP package |
 | **Chrome DevTools** | Isolated browser inspection, console, network, screenshots | Code Mode | Isolated Chrome with usage statistics disabled; never attaches to your personal browser profile |
 | **Superlogical** | Rex Beta docs, changelog, and community feedback | Code Mode | OAuth via `/mcp` after registering |
-| **xai-search** (Codex) | Live X posts and web search | Direct (and Code Mode) | Grok Build sign-in or `XAI_API_KEY` |
+| **X** | Search public posts through the official read-only X MCP | Direct (and Code Mode) | `X_API_AUTHORIZATION` and X API credits |
 | **Excalidraw** (Codex) | Draw and edit diagrams on a shared local canvas | Direct (and Code Mode) | Node.js 20 or newer with `npx` on Codex’s PATH |
 
 ## API keys
@@ -38,10 +39,16 @@ Export API keys from machine-local `~/.config/bash/local.bash` (never tracked):
 export REF_API_KEY="..."
 export EXA_API_KEY="..."
 export TYPESAFE_API_KEY="..."
+export X_API_AUTHORIZATION="Bearer YOUR_X_APP_BEARER_TOKEN"
 ```
 
 Leave `${ENV_VAR}` placeholders, `env_http_headers`, and `env_vars` references unchanged in tracked files.
 Never embed API keys in URLs or literal `env` tables in tracked configs.
+
+Get the app-only Bearer token from **Keys and tokens** in the [X Developer Console](https://developer.x.com).
+For Codex and Claude Code, include the `Bearer ` prefix in `X_API_AUTHORIZATION` and launch the client with that variable in its environment.
+Searches use the app's X API credits.
+See the [official X MCP guide](https://github.com/xdevplatform/docs/blob/main/tools/mcp.mdx) for app setup.
 
 ## Per-harness setup
 
@@ -58,7 +65,7 @@ codex mcp list
 For existing installations, copy the desired server changes from the template into the local file, then restart Codex.
 
 - **Code Mode:** Codex enables native Code Mode (`features.code_mode`).
-  Ref and Exa are exposed both directly and in Code Mode.
+  Ref, Exa, and X are exposed both directly and in Code Mode.
   Jev, Chrome DevTools, and Superlogical are exposed only in Code Mode.
   Do not disable Codex Code Mode and expect Code-Mode-only MCP tools to remain callable.
 - **Jev:** To update the pinned package, edit the Codex-owned server entry in the template and copy its `args` to the existing local entry.
@@ -66,12 +73,6 @@ For existing installations, copy the desired server changes from the template in
   `jev_screen` and `jev_verify` have explicit `approval_mode = "approve"` overrides.
   Other Jev tools, including `jev_gate` and `jev_review`, follow Codex's normal MCP approval behavior.
   Send only the evidence the judgment needs and follow the Jev skill's data handling rules.
-- **`xai-search`:** Make `node` available on Codex's launch PATH, install [Grok Build](https://x.ai/build), and run `grok login` to use the signed-in CLI from Codex.
-  The signed-in CLI uses the default reported by `grok models` unless the caller supplies a model.
-  The connector uses the read-only sandbox and enables only the requested Grok search tools.
-  The Grok Build route requires a completed search event for every requested source.
-  For exact date, handle, media, or domain filters and output-token caps, set `XAI_API_KEY` in Codex's launch environment to select the direct [xAI Responses API](https://docs.x.ai/developers/tools/x-search) route.
-  The API route defaults to `grok-4.7` and uses API billing.
 - **ChatGPT app servers:** The app manages its `node_repl` and `computer-use` entries in the local config.
 
 ### Excalidraw in Codex
@@ -105,14 +106,25 @@ Re-running skips identical registrations; if an existing registration differs, t
 Review any conflicting server before removing it with `claude mcp remove --scope user <name>` and re-running the import.
 Restart Claude Code after registering servers.
 
-To share the xAI Search server with Claude Code, install Grok Build and sign in with `grok login`.
-Register the server once in your user config:
+### Antigravity CLI
+
+Register the official read-only endpoint as `x`.
 
 ```bash
-claude mcp add --scope user xai-search -- "$(command -v node)" "$HOME/.codex/mcp/xai-search.ts"
+agy mcp add --type http x 'https://api.x.com/mcp?read_only=true'
 ```
 
-Launch Claude Code from a shell with the shared MCP credentials and Grok Build on its PATH.
+In the machine-local `~/.gemini/config/mcp_config.json`, set `mcpServers.x.headers.Authorization` to `Bearer YOUR_X_APP_BEARER_TOKEN`, using your app's token in place of the placeholder.
+Keep the file private because Antigravity's native HTTP configuration stores the header value there.
+The `x` name lets the Jev hook recognize returned posts as external content.
+
+### Migrate an existing X search setup
+
+For Codex, remove any old `[mcp_servers.xai-search]` blocks from the machine-local config and copy the `[mcp_servers.x]` blocks from the tracked template.
+For Claude Code, run `claude mcp remove --scope user xai-search` if you registered the old server, then run `./mcp_setup.sh install-claude`.
+For Antigravity, run `agy mcp remove xai-search` if you registered the old server, then follow the Antigravity setup above.
+
+Use Exa for general web search.
 
 ## Backup
 

@@ -16,6 +16,14 @@
       },
       "exposure": "direct"
     },
+    "x": {
+      "type": "http",
+      "url": "https://api.x.com/mcp?read_only=true",
+      "headers": {
+        "Authorization": "${X_API_AUTHORIZATION}"
+      },
+      "exposure": "direct"
+    },
     "jev": {
       "command": "npx",
       "args": ["-y", "@jkudish/jev-mcp"],

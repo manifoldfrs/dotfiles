@@ -32,6 +32,13 @@ omit_tools_from = ["deferred"]
 [mcp_servers.exa.env_http_headers]
 x-api-key = "EXA_API_KEY"
 
+[mcp_servers.x]
+url = "https://api.x.com/mcp?read_only=true"
+omit_tools_from = ["deferred"]
+
+[mcp_servers.x.env_http_headers]
+Authorization = "X_API_AUTHORIZATION"
+
 [mcp_servers.chrome-devtools]
 command = "npx"
 args = ["-y","chrome-devtools-mcp@latest","--isolated","--no-usage-statistics"]
@@ -41,13 +48,6 @@ omit_tools_from = ["direct","deferred"]
 [mcp_servers.superlogical]
 url = "https://www.superlogical.com/rex/community-mcp"
 omit_tools_from = ["direct","deferred"]
-
-[mcp_servers.xai-search]
-command = "/bin/sh"
-args = ["-c", 'exec node "$HOME/.codex/mcp/xai-search.ts"']
-env_vars = ["XAI_API_KEY","GROK_HOME"]
-tool_timeout_sec = 310
-omit_tools_from = ["deferred"]
 
 [mcp_servers.excalidraw]
 command = "npx"

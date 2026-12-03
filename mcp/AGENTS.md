@@ -14,7 +14,7 @@ Document server changes in `mcp/README.md` and keep machine-local config copies 
 - Apply desired MCP changes from the template to existing local Codex configs and restart Codex.
 - `install-claude` imports shared definitions (`mcp/shared/servers.json`) into user-scoped Claude registrations, skips identical entries, and refuses conflicting entries.
 - Restart Claude Code after importing MCP definitions.
-- `mcp/shared/servers.json` owns shared server registrations. The Codex package owns its `jev` and `xai-search` registrations. For shared changes, run `./scripts/harness_sync.sh` to regenerate Codex's shared servers, and `./mcp_setup.sh install-claude` for Claude Code.
+- `mcp/shared/servers.json` owns shared server registrations. The Codex package owns its `jev` registration. For shared changes, run `./scripts/harness_sync.sh` to regenerate Codex's shared servers, and `./mcp_setup.sh install-claude` for Claude Code.
 
 ## Pre-PR Checks
 ```bash

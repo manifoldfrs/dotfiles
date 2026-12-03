@@ -295,6 +295,12 @@ printf '%s\n%s\n%s\n' \
 expect_agy_stop continue "jev_screen" "$(jq -n --arg t "$t_web_unscreened" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
 expect_agy_stop continue "jev_verify" "$(jq -n --arg t "$t_web_unscreened" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
 
+t_x_unscreened="$app_dir/x_unscreened.jsonl"
+jq -c 'if .type == "PLANNER_RESPONSE" and (.tool_calls | length) > 0 then
+    .tool_calls[0].args = {ServerName: "x", ToolName: "search_posts_all"}
+else . end' "$t_web_unscreened" >"$t_x_unscreened"
+expect_agy_stop continue "jev_screen" "$(jq -n --arg t "$t_x_unscreened" '{terminationReason: "NO_TOOL_CALL", continuationActive: false, transcriptPath: $t}')"
+
 t_web_checked="$app_dir/web_checked.jsonl"
 printf '%s\n%s\n%s\n%s\n' \
     '{"type":"USER_INPUT","content":"research docs"}' \

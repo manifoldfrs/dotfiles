@@ -43,7 +43,7 @@ Codex, which owns the canonical global agent rules, shared skill catalog, and sh
 Codex runs independent reviews through Codex CLI, Claude Code, and Antigravity CLI.
 Shared MCP definitions live in `mcp/shared/servers.json`.
 Historical Pi and OpenCode configurations live under `old/stow/`.
-Codex owns its Jev and xAI Search registrations.
+Codex owns its Jev registration.
 _Avoid_: Default agent
 
 **Shared skill catalog**:

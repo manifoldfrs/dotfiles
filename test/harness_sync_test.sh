@@ -66,8 +66,13 @@ awk -v args="$jev_args" '
     || fail "The shared Jev server overrode or duplicated the Codex-owned registration"
 grep -q '^\[mcp_servers.node_repl\]' "$codex" || fail "Codex lost a ChatGPT app server"
 grep -q '^\[mcp_servers.computer-use\]' "$codex" || fail "Codex lost a ChatGPT app server"
-awk '/^\[/{section=$0} section=="[mcp_servers.xai-search]" && $0 ~ /^env_vars = .*XAI_API_KEY/ {found=1} END {exit !found}' "$codex" \
-    || fail "Codex lost its direct xAI server"
+awk '
+    /^\[/ {section=$0}
+    section=="[mcp_servers.x]" && $0=="url = \"https://api.x.com/mcp?read_only=true\"" {url=1}
+    section=="[mcp_servers.x]" && $0=="omit_tools_from = [\"deferred\"]" {direct=1}
+    section=="[mcp_servers.x.env_http_headers]" && $0=="Authorization = \"X_API_AUTHORIZATION\"" {auth=1}
+    END {exit !(url && direct && auth)}
+' "$codex" || fail "Codex is missing the official read-only X server or its environment header"
 grep -q '^\[hooks.state\]' "$codex" || fail "Codex lost unrelated settings"
 tail -1 "$test_dir/stow/claude/.claude/mods/jev-checks/hooks/jev-shared.ts" | grep -q 'changed in shared Jev' || fail "Claude's jev copy did not follow the shared source"
 bash "$sync" --check >/dev/null || fail "a fresh sync is not up to date"
