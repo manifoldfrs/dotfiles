@@ -24,7 +24,7 @@ Run all three members unless the user explicitly changes the roster.
 | Member | Route |
 | --- | --- |
 | Opus 5.5 | Claude Code `claude-opus-5-5`, high effort |
-| Sol 6.2 | Codex `gpt-6.2-sol`, high reasoning |
+| Sol 6.2 | Codex `gpt-6.2-sol`, medium reasoning |
 | Gemini 4 Neon | Antigravity CLI `gemini-4-neon-high` |
 
 Give all three the same brief: question, intent, scope, working directory, snapshot or plan, known issues, and observed check results.
@@ -45,7 +45,7 @@ claude -p --model claude-opus-5-5 --effort high --output-format json \
 ```
 
 ```bash
-codex exec --model gpt-6.2-sol -c 'model_reasoning_effort="high"' \
+codex exec --model gpt-6.2-sol -c 'model_reasoning_effort="medium"' \
   --ignore-user-config --sandbox read-only --skip-git-repo-check --ephemeral \
   --output-last-message sol.txt - < brief.txt
 ```
@@ -57,7 +57,7 @@ agy --model gemini-4-neon-high --effort high --mode plan --sandbox \
 
 Require successful exits, a verdict from each reviewer, and any requested scores.
 For Claude, use `.result` and require `.is_error == false`.
-For Codex, use `sol.txt` and check that the run selected `gpt-6.2-sol` with high reasoning.
+For Codex, use `sol.txt` and check that the run selected `gpt-6.2-sol` with medium reasoning.
 For Neon, require `.status == "SUCCESS"`, use `.response`, and record `.conversation_id`.
 Keep the reviewed files unchanged until all three complete and wait for completion notifications.
 Follow each route's failure handling and retry the same member once where appropriate.

@@ -239,7 +239,7 @@ Codex is the primary harness and runs Council reviews through Codex CLI, Claude 
 See [Codex terminal shortcuts](docs/agents.md#codex-terminal-shortcuts) for the reasoning and transcript key bindings.
 Codex hosts pstack directly through the Open Pstack plugin ([docs/agents.md](docs/agents.md#pstack-in-codex)).
 The [pstack PR watcher launcher](docs/agents.md#pstack-in-codex) keeps its dependencies outside the plugin directory.
-It pairs GPT-6.2 Sol High and Opus 5.5 High for Arena candidate work, Architect, and Interrogate with read-only Gemini 4 Neon High through Antigravity CLI.
+It pairs GPT-6.2 Sol Medium and Opus 5.5 High for Arena candidate work, Architect, and Interrogate with read-only Gemini 4 Neon High through Antigravity CLI.
 Pstack also uses Gemini 4 Neon High for its `judgment and prose` role in multi-phase planning.
 Use [`$bro-neon`](docs/agents.md#shared-skill-catalog) for a paste-ready Antigravity prompt when you want Neon to rewrite a reply.
 The tracked macOS Codex config disables routine command approvals and the filesystem sandbox while keeping guardrail hooks enabled.

@@ -60,7 +60,7 @@ If you expect a context reset or want to hand off an unfinished task, ask for a 
 ### Council
 
 Run `$council <review scope>` in Codex to ask Claude Code, Codex CLI, and Antigravity CLI for independent reviews of the same brief.
-Council selects `claude-opus-5-5`, `gpt-6.2-sol`, and `gemini-4-neon-high`, all at high reasoning effort.
+Council selects `claude-opus-5-5` at high effort, `gpt-6.2-sol` at medium effort, and `gemini-4-neon-high` at high effort.
 Use your existing sign-ins in the three CLIs, and check `agy models` for the exact Neon model.
 Google documents [consumer-plan limits on using Antigravity from other agents](https://antigravity.google/docs/faq/).
 Prefix the arguments with a minimum score (for example, `$council 9.5 review this diff`) to require that score from every reviewer.
@@ -89,8 +89,8 @@ claude plugin install pstack@open-pstack --scope user
 In Codex, run the pstack PR watcher through `bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh" <installed-watch-pr-path> [options]`.
 The launcher keeps Bun dependencies in a versioned `open-pstack/poteto-mode` user cache so the pstack startup hook retains its trust.
 
-The [Codex model sheet](../stow/codex/.codex/pstack-models.md) assigns GPT-6.2 Sol High and Opus 5.5 High to Arena candidate work, Architect, and Interrogate.
-GPT-6.2 Sol High runs as a native Codex subagent under the parent Codex session's sandbox.
+The [Codex model sheet](../stow/codex/.codex/pstack-models.md) assigns GPT-6.2 Sol Medium and Opus 5.5 High to Arena candidate work, Architect, and Interrogate.
+GPT-6.2 Sol Medium runs as a native Codex subagent under the parent Codex session's sandbox.
 Opus 5.5 High runs in Claude Code with its writer sandbox, and the runner explicitly denies writes to shared Git state.
 A worktree is a separate checkout and does not itself restrict filesystem access.
 
