@@ -66,8 +66,10 @@ An explicit approval with no findings is a valid reply.
 ## Resolve findings
 
 Check the evidence yourself and merge duplicate findings.
-Treat each review as advice, not a vote that overrides a real defect or an authorization to expand scope.
+Treat each review as advice, not a vote that overrides a real defect or an authorization to expand scope. Do not let the reviewers cause scope creep.
+
 If fixes are authorized, make justified in-scope changes, validate them, and start a fresh round with all three members on the updated version.
+
 Carry forward the previous findings and what changed or was declined, with reasons.
 
 Stop with approval only when all members approve the same version and meet the requested score threshold, if any.
