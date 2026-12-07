@@ -86,6 +86,22 @@
 	<string>com.apple.keylayout.US</string>
 	<key>Workspace.lightThemeID</key>
 	<string>merino-light</string>
+	<key>Workspace.playsProgramActivitySounds</key>
+	<true/>
+	<key>Workspace.programActivityStatusPreferences</key>
+	<data>
+	eyJlcnJvciI6eyJiYWRnZXNEb2NrSWNvbiI6dHJ1ZSwic2hvd3NJblRhYnMiOnRydWUs
+	InNob3dzTm90aWZpY2F0aW9uIjp0cnVlLCJzb3VuZCI6ImVycm9yIiwiaXNFbmFibGVk
+	Ijp0cnVlLCJwbGF5c1NvdW5kIjp0cnVlfSwid29ya2luZyI6eyJiYWRnZXNEb2NrSWNv
+	biI6dHJ1ZSwic2hvd3NJblRhYnMiOnRydWUsInNob3dzTm90aWZpY2F0aW9uIjp0cnVl
+	LCJzb3VuZCI6ImxvYWRpbmciLCJpc0VuYWJsZWQiOnRydWUsInBsYXlzU291bmQiOmZh
+	bHNlfSwiYmxvY2tlZCI6eyJiYWRnZXNEb2NrSWNvbiI6dHJ1ZSwic2hvd3NJblRhYnMi
+	OnRydWUsInNob3dzTm90aWZpY2F0aW9uIjp0cnVlLCJzb3VuZCI6ImxvYWRpbmciLCJp
+	c0VuYWJsZWQiOnRydWUsInBsYXlzU291bmQiOnRydWV9LCJkb25lIjp7ImJhZGdlc0Rv
+	Y2tJY29uIjp0cnVlLCJzaG93c0luVGFicyI6dHJ1ZSwic2hvd3NOb3RpZmljYXRpb24i
+	OnRydWUsInNvdW5kIjoic3VjY2VzcyIsImlzRW5hYmxlZCI6dHJ1ZSwicGxheXNTb3Vu
+	ZCI6ZmFsc2V9fQ==
+	</data>
 	<key>Workspace.shellIconTheme</key>
 	<string>themed</string>
 	<key>Workspace.sidebarCollapsed</key>
