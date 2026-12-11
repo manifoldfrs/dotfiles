@@ -110,6 +110,7 @@
     }
   },
   "feedbackDrafts": "notify",
+  "syntaxHighlightingDisabled": true,
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
   "modelSettings": {
@@ -120,7 +121,7 @@
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     }
   },
   "dialogExpiry": "never",
@@ -181,6 +182,5 @@
       "**Org-specific CLIs**: None configured",
       "routine under joinopto/opto2 prefix: git and bundle/rails operations scoped to this trusted repo and its origin remote"
     ]
-  },
-  "syntaxHighlightingDisabled": true
+  }
 }
