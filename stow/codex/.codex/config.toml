@@ -45,9 +45,7 @@ x-api-key = "EXA_API_KEY"
 [mcp_servers.x]
 url = "https://api.x.com/mcp?read_only=true"
 omit_tools_from = ["deferred"]
-
-[mcp_servers.x.env_http_headers]
-Authorization = "X_API_AUTHORIZATION"
+http_headers_helper = "~/.codex/bin/x_headers.sh"
 
 [mcp_servers.chrome-devtools]
 command = "npx"

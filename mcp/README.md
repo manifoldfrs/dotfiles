@@ -46,7 +46,8 @@ Leave `${ENV_VAR}` placeholders, `env_http_headers`, and `env_vars` references u
 Never embed API keys in URLs or literal `env` tables in tracked configs.
 
 Get the app-only Bearer token from **Keys and tokens** in the [X Developer Console](https://developer.x.com).
-For Codex and Claude Code, include the `Bearer ` prefix in `X_API_AUTHORIZATION` and launch the client with that variable in its environment.
+Include the `Bearer ` prefix in `X_API_AUTHORIZATION` and export it in `~/.config/bash/local.bash`.
+Claude Code needs the variable in its launch environment.
 Searches use the app's X API credits.
 See the [official X MCP guide](https://github.com/xdevplatform/docs/blob/main/tools/mcp.mdx) for app setup.
 
@@ -77,26 +78,12 @@ For existing installations, copy the desired server changes from the template in
 
 ### X search in Codex
 
-After you set `X_API_AUTHORIZATION` and configure the `x` server, launch Codex from Rex with:
+Run `codex` directly from Fish in Rex.
+The shared Codex server runs [x_headers.sh](../stow/codex/.codex/bin/x_headers.sh) to read the current token from `~/.config/bash/local.bash`.
+Restarting Rex alone leaves the shared server and its environment running.
 
-```bash
-bash -lc 'exec codex --no-daemon'
-```
-
-The Bash login loads `~/.config/bash/local.bash` and `--no-daemon` starts a Codex server with that environment.
-Ask Codex to search public posts using the local `x` MCP server to verify the connection.
-
-If plain `codex` warns that `x` is logged out, it may be reusing a background server that started before you added the token.
-Refreshing Fish updates the terminal's environment, but the existing server keeps its own environment.
-Once any work using the shared server has finished, restart it from a Bash login shell and open a new Codex session:
-
-```bash
-bash -lc 'exec codex app-server daemon restart'
-bash -lc 'exec codex'
-```
-
-If the shared server still reports an authentication error, use the `--no-daemon` command above.
-See the [Codex daemon environment issue](https://github.com/openai/codex/issues/60579).
+For an existing Codex install, check that `~/.codex/bin/x_headers.sh` is executable and replace the old `[mcp_servers.x.env_http_headers]` section with `http_headers_helper = "~/.codex/bin/x_headers.sh"` inside `[mcp_servers.x]`.
+Run `codex mcp get x` to confirm the helper is configured, then check for `search_posts_all` in a new session.
 
 Skip `codex mcp login x` for this setup.
 That command starts OAuth, while this registration uses the app-only Bearer token.

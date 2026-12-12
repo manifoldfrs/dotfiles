@@ -70,9 +70,18 @@ awk '
     /^\[/ {section=$0}
     section=="[mcp_servers.x]" && $0=="url = \"https://api.x.com/mcp?read_only=true\"" {url=1}
     section=="[mcp_servers.x]" && $0=="omit_tools_from = [\"deferred\"]" {direct=1}
-    section=="[mcp_servers.x.env_http_headers]" && $0=="Authorization = \"X_API_AUTHORIZATION\"" {auth=1}
-    END {exit !(url && direct && auth)}
-' "$codex" || fail "Codex is missing the official read-only X server or its environment header"
+    section=="[mcp_servers.x]" && $0=="http_headers_helper = \"~/.codex/bin/x_headers.sh\"" {auth=1}
+    section=="[mcp_servers.x.env_http_headers]" {legacy=1}
+    END {exit !(url && direct && auth && !legacy)}
+' "$codex" || fail "Codex is missing the read-only X server or its header helper"
+helper="$repo_dir/stow/codex/.codex/bin/x_headers.sh"
+mkdir -p "$test_dir/.config/bash" "$test_dir/empty"
+printf '%s\n' 'export X_API_AUTHORIZATION="Bearer YOUR_X_APP_BEARER_TOKEN"' > "$test_dir/.config/bash/local.bash"
+env -u X_API_AUTHORIZATION HOME="$test_dir" "$helper" | jq -e '. == {Authorization: "Bearer YOUR_X_APP_BEARER_TOKEN"}' >/dev/null \
+    || fail "X helper could not load the token without a launch environment"
+if env -u X_API_AUTHORIZATION HOME="$test_dir/empty" "$helper" >/dev/null 2>&1; then
+    fail "X helper accepted a missing token"
+fi
 grep -q '^\[hooks.state\]' "$codex" || fail "Codex lost unrelated settings"
 tail -1 "$test_dir/stow/claude/.claude/mods/jev-checks/hooks/jev-shared.ts" | grep -q 'changed in shared Jev' || fail "Claude's jev copy did not follow the shared source"
 bash "$sync" --check >/dev/null || fail "a fresh sync is not up to date"

@@ -42,8 +42,9 @@ codex_servers() {
           then error("\($name): Codex can only pass a whole ${NAME} value, and stdio env must reuse the same name")
           else
             ($main + (if ($env | map(select(.value | whole_ref)) | length) > 0 then {env_vars: [$env[] | select(.value | whole_ref) | .key]} else {} end)) as $main
-            | table($name; $main),
-              table("\($name).env_http_headers"; [$headers[] | select(.value | whole_ref) | {key, value: (.value | whole_ref)}] | from_entries),
+            | ($name == "x" and $server.headers.Authorization == "${X_API_AUTHORIZATION}") as $use_x_helper
+            | table($name; $main + (if $use_x_helper then {http_headers_helper: "~/.codex/bin/x_headers.sh"} else {} end)),
+              table("\($name).env_http_headers"; [$headers[] | select(.value | whole_ref) | select(($use_x_helper and .key == "Authorization") | not) | {key, value: (.value | whole_ref)}] | from_entries),
               table("\($name).http_headers"; [$headers[] | select((.value | whole_ref) == null)] | from_entries),
               table("\($name).env"; [$env[] | select((.value | test("\\$\\{")) | not)] | from_entries)
           end

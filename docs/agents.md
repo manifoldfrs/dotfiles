@@ -260,7 +260,8 @@ Check the [shared skill catalog](skills.md) for the current list.
 ### X search
 
 Codex, Claude Code, and Antigravity CLI use the [official read-only X MCP](../mcp/README.md#configured-servers) for public post search.
-Codex and Claude Code read `X_API_AUTHORIZATION` from their launch environment.
+Codex loads `X_API_AUTHORIZATION` through its header helper, so you can run `codex` directly from Fish.
+Claude Code reads the variable from its launch environment.
 Antigravity reads the header from its [machine-local MCP config](../mcp/README.md#antigravity-cli).
 See [X search in Codex](../mcp/README.md#x-search-in-codex) for the launch command and shared-server troubleshooting.
 
