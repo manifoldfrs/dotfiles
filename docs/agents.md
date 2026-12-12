@@ -60,7 +60,7 @@ If you expect a context reset or want to hand off an unfinished task, ask for a 
 ### Council
 
 Run `$council <review scope>` in Codex to ask Claude Code, Codex CLI, and Antigravity CLI for independent reviews of the same brief.
-Council selects `claude-opus-5-5` at high effort, `gpt-6.2-sol` at medium effort, and `gemini-4-neon-high` at high effort.
+Council selects `claude-opus-5-5` at high effort, `gpt-6.3-astra` at high effort, and `gemini-4-neon-high` at high effort.
 Use your existing sign-ins in the three CLIs, and check `agy models` for the exact Neon model.
 Google documents [consumer-plan limits on using Antigravity from other agents](https://antigravity.google/docs/faq/).
 Prefix the arguments with a minimum score (for example, `$council 9.5 review this diff`) to require that score from every reviewer.

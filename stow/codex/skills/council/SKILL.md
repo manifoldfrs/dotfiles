@@ -1,6 +1,6 @@
 ---
 name: council
-description: Reviews a change, design, or plan with Opus, Sol, and Gemini Neon in parallel and repeats after fixes. Use when the user asks for council or council with a score target.
+description: Reviews a change, design, or plan with Opus, Astra, and Gemini Neon in parallel and repeats after fixes. Use when the user asks for council or council with a score target.
 disable-model-invocation: true
 ---
 
@@ -24,7 +24,7 @@ Run all three members unless the user explicitly changes the roster.
 | Member | Route |
 | --- | --- |
 | Opus 5.5 | Claude Code `claude-opus-5-5`, high effort |
-| Sol 6.2 | Codex `gpt-6.2-sol`, medium reasoning |
+| Astra 6.3 | Codex `gpt-6.3-astra`, high reasoning |
 | Gemini 4 Neon | Antigravity CLI `gemini-4-neon-high` |
 
 Give all three the same brief: question, intent, scope, working directory, snapshot or plan, known issues, and observed check results.
@@ -45,9 +45,9 @@ claude -p --model claude-opus-5-5 --effort high --output-format json \
 ```
 
 ```bash
-codex exec --model gpt-6.2-sol -c 'model_reasoning_effort="medium"' \
+codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' \
   --ignore-user-config --sandbox read-only --skip-git-repo-check --ephemeral \
-  --output-last-message sol.txt - < brief.txt
+  --output-last-message astra.txt - < brief.txt
 ```
 
 ```bash
@@ -57,7 +57,7 @@ agy --model gemini-4-neon-high --effort high --mode plan --sandbox \
 
 Require successful exits, a verdict from each reviewer, and any requested scores.
 For Claude, use `.result` and require `.is_error == false`.
-For Codex, use `sol.txt` and check that the run selected `gpt-6.2-sol` with medium reasoning.
+For Codex, use `astra.txt` and check that the run selected `gpt-6.3-astra` with high reasoning.
 For Neon, require `.status == "SUCCESS"`, use `.response`, and record `.conversation_id`.
 Keep the reviewed files unchanged until all three complete and wait for completion notifications.
 Follow each route's failure handling and retry the same member once where appropriate.
