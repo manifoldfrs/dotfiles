@@ -26,3 +26,5 @@ harness-study/
 # Generated skill distribution archives
 dotfiles-shared-skills.tar.gz
 dotfiles-shared-skills-*.tar.gz
+
+/docs/todo/
