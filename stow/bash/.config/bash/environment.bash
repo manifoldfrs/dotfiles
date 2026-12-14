@@ -86,3 +86,19 @@ export FZF_CTRL_R_OPTS='--preview "echo {}" --preview-window up:3:hidden:wrap --
 [[ -r "$HOME/.config/envman/load.sh" ]] && source "$HOME/.config/envman/load.sh"
 
 unset -f path_prepend
+
+if [[ -n ${DOTFILES_NODE_BIN:-} ]]; then
+    PATH=:$PATH:
+    PATH=${PATH/:"$DOTFILES_NODE_BIN":/:}
+    PATH=${PATH#:}
+    PATH=${PATH%:}
+    unset DOTFILES_NODE_BIN
+fi
+if [[ -r "$HOME/.config/bash/project_node.bash" ]]; then
+    project_bin=$(/bin/bash "$HOME/.config/bash/project_node.bash")
+    if [[ -n $project_bin && :$PATH: != *:"$project_bin":* ]]; then
+        export DOTFILES_NODE_BIN="$project_bin"
+        export PATH="$project_bin:$PATH"
+    fi
+    unset project_bin
+fi

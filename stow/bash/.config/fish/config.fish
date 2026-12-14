@@ -41,3 +41,21 @@ end
 abbr --add pn pnpm
 abbr --add cc claude
 abbr --add ccc claude --continue
+
+function __dotfiles_project_node --on-variable PWD
+    if set -q DOTFILES_NODE_BIN
+        set -l index (contains -i -- "$DOTFILES_NODE_BIN" $PATH)
+        if test -n "$index"
+            set -eg PATH[$index]
+        end
+        set -eg DOTFILES_NODE_BIN
+    end
+    set -l script "$HOME/.config/bash/project_node.bash"
+    test -r "$script"; or return
+    set -l bin (command bash "$script")
+    if test -n "$bin"; and not contains -- "$bin" $PATH
+        set -gx DOTFILES_NODE_BIN "$bin"
+        set -gx PATH "$bin" $PATH
+    end
+end
+__dotfiles_project_node

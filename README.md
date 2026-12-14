@@ -227,6 +227,11 @@ while IFS= read -r ext; do "$CURSOR_BIN" --install-extension "$ext"; done < curs
 An interactive Bash login loads the shared `PATH` and `~/.config/bash/local.bash`, then launches Fish for completions and suggestions without changing the system login shell.
 Scripts and agent shell commands still use Bash; stay in Bash for a pane with `DOTFILES_KEEP_BASH=1 bash --login` (or run `bash` from Fish).
 
+Opto2 checkouts select the Node major in their `.mise.toml` when Bash starts in the checkout or Fish enters it.
+Install that major with `nvm install 24` on a Mac with nvm or `brew install node@24` on either machine.
+The shell looks for Homebrew's versioned formula first, then nvm.
+Leaving the checkout in Fish restores the previous Node search path.
+
 - **Prompt:** Tokyo Night colors, short path, Git branch or detached commit, clock, and non-zero exit code only (no username or hostname).
 - **Navigation & history:** `Ctrl-T` opens FZF file search, `Ctrl-R` and `Ctrl-F` search Atuin history in FZF (`Ctrl-D` filters to the current directory), Up Arrow uses native Fish history, and `z` uses zoxide.
 - **Wrappers:** `claude` resumes sessions through its Bash wrapper, `agy` passes `--dangerously-skip-permissions` for interactive sessions (unless a subcommand, `--mode`, or `--sandbox` is given), and `rexbox` calls the shared Bash function.
