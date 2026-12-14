@@ -32,21 +32,54 @@ Codex can draw and read edits on a [local Excalidraw canvas](../mcp/README.md#ex
 
 ### Hand off an Opto2 chat
 
+In the ChatGPT desktop app, switch to **Codex**.
+For work that can stay on the droplet, start a chat in **opto2 · agentbox**.
+You can use that chat from the Mac while commands run on agentbox.
+
+#### Connect the projects once
+
 1. On the Mac, check `ssh agentbox 'codex --version && codex login status'`.
 2. In the ChatGPT desktop app, open **Settings → Connections → SSH**, add `agentbox` and confirm it shows **Connected**.
 3. Save the repository root as a project on each host.
    Use `~/code/optoai/opto2` on each machine and review the folder trust request.
-4. Run `dotfiles doctor agentbox --project opto2` and review `dotfiles diff agentbox --project opto2`.
-   Inspect untracked files separately with `git status --short`.
-5. Open the chat in the desktop app, let the current response finish, then select its run location in the footer.
-   Choose `agentbox`, check the branch and select **Hand off**.
-6. Verify the destination with `pwd`, `uname -sm`, `git status --short` and `node -v` in the destination worktree.
-   Use **This computer** in the same menu to bring the chat back.
+4. Run the [checks on both hosts](../README.md#switch-between-the-mac-and-agentbox).
 
-[OpenAI's handoff guide](https://learn.chatgpt.com/docs/remote-connections#hand-off-a-chat-between-hosts) describes the matching-project requirement and transfer of chat and Git state.
-Handoff interrupts a running response.
+#### Start on the Mac and move later
+
+ChatGPT for Mac 26.1209.22210 rejected a one-message chat with [“Paginated chats cannot be continued on another host yet”](https://github.com/openai/codex/issues/40879).
+The error refers to how Codex stores the chat.
+The **Opto2 handoff starter** on this Mac was created with `historyMode: "legacy"` in the Codex app server’s `thread/start` request.
+Desktop forks kept that format in a round trip to agentbox.
+The starter lives in Codex, outside the dotfiles checkout.
+
+1. Under **opto2**, open **Opto2 handoff starter** and choose **Fork** from the title menu.
+2. Rename the fork to a unique task name, such as `opto2-login`.
+   Forks share the starter’s Mac worktree, which can retain edits after a handoff.
+   Check `pwd`, `git status -sb` and `git log -1 --oneline` before editing.
+   Keep one task active in that worktree at a time.
+3. Send any draft you want to keep and wait for the response to finish.
+   In a **different** desktop Codex chat, replace `opto2-login` with your task name.
+
+   > Hand off “opto2-login” to SSH agentbox in its own Opto2 worktree.
+
+4. Open the moved chat under **opto2 · agentbox**.
+   Verify `pwd`, `uname -sm`, `git status -sb` and `node -v` in its worktree.
+5. To bring it back, wait for the chat to finish and ask from the other chat.
+
+   > Hand off “opto2-login” from SSH agentbox to This computer in its own Opto2 worktree.
+
+If Codex reports `pending composer state` even with an empty message box, try sending a short message in the chat you want to move.
+Retry after the reply.
+If the footer shows a run location, you can also choose the destination there and select **Hand off**.
+[OpenAI’s handoff guide](https://learn.chatgpt.com/docs/remote-connections#hand-off-a-chat-between-hosts) covers both methods.
 Keep credentials, dependencies, services and local databases on each host.
-Rex can reconnect to an existing terminal, and `codex resume` searches the sessions on the host where you run it.
+
+#### Find the chat in Rex
+
+Handoff creates a Codex chat on the destination host without opening a Rex session.
+In a terminal on that host, run `codex resume --all` to include other worktrees in the picker.
+If you know the destination chat ID, open its worktree and run `codex resume <id>`.
+The ID can change with each move.
 
 ### What the profiles manage
 

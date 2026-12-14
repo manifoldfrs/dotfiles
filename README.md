@@ -96,6 +96,10 @@ After applying dotfiles as `frshbb`, follow [docs/plans/remote-agent-server.md](
 
 ### Switch between the Mac and agentbox
 
+In the ChatGPT desktop app, switch to **Codex** and start a chat in **opto2 · agentbox** to work on the droplet.
+To start on the Mac and move later, [fork the Opto2 handoff starter](docs/agents.md#hand-off-an-opto2-chat).
+The tested Mac app can’t move chats with paginated history.
+
 Run these checks on the Mac before moving an Opto2 chat.
 Use Python 3.11 or newer on both machines.
 If the command is missing after a pull, run `./scripts/dotfiles.py plan` and then `./scripts/dotfiles.py apply` in the checkout.
@@ -106,7 +110,6 @@ dotfiles doctor agentbox --project opto2
 dotfiles diff agentbox --project opto2
 ```
 
-See [Hand off an Opto2 chat](docs/agents.md#hand-off-an-opto2-chat) for the desktop setup and project checks.
 To update the managed links, shared skills, Pstack installation and missing Codex settings, review each plan first.
 The SSH commands use the existing `agentbox` alias and its own checkout at `~/code/personal/dotfiles`.
 
