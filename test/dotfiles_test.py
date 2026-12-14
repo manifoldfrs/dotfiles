@@ -172,6 +172,23 @@ fi""",
         self.assertEqual(self.config.read_bytes(), self.initial)
         self.assertFalse((self.home / ".bashrc").exists())
 
+    def test_doctor_warns_about_retired_links_without_removing_them(self):
+        retired = self.home / ".config/nvim/lua/plugins/retired.lua"
+        retired.parent.mkdir(parents=True)
+        target = ROOT / "stow/nvim/.config/nvim/lua/plugins/retired.lua"
+        retired.symlink_to(os.path.relpath(target, retired.parent))
+        skill = self.home / ".codex/skills/retired"
+        skill.parent.mkdir(parents=True)
+        skill.symlink_to(ROOT / "stow/codex/.codex/skills/retired")
+        foreign = skill.with_name("PRIVATE_SENTINEL")
+        foreign.symlink_to(self.home / "unrelated")
+        report = self.cli("doctor", ok=False)
+        self.assertIn("WARN   .config/nvim/lua/plugins/retired.lua", report)
+        self.assertIn("WARN   .codex/skills/retired", report)
+        self.cli("apply")
+        for link in (skill, retired, foreign):
+            self.assertTrue(link.is_symlink())
+
     def test_bad_targets_and_projects_cannot_reach_ssh(self):
         self.stub("ssh", 'touch "$HOME/ssh-called"')
         self.cli("apply", "-oProxyCommand=id", ok=False)

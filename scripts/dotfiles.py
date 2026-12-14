@@ -200,6 +200,18 @@ def codex_checks(profile, config, report):
 
 
 def diagnose(profile, config, report, project):
+    # Stow's dry run only visits sources that still exist in the checkout.
+    for name in profile["link_dirs"]:
+        directory = HOME / name
+        if directory.is_symlink() or not directory.is_dir():
+            continue
+        for link in directory.iterdir():
+            if not link.is_symlink() or link.exists():
+                continue
+            target = Path(os.path.abspath(directory / link.readlink()))
+            if target.is_relative_to(ROOT / "stow"):
+                report[str(link.relative_to(HOME))] = ["WARN", "broken Stow link"]
+
     versions = {tool: version(tool) for tool in profile["tools"] + profile["optional"]}
     for tool, value in versions.items():
         level = "WARN" if tool in profile["optional"] else "FAIL"

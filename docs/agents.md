@@ -55,6 +55,9 @@ For MCP it checks configured entries, the referenced commands and required login
 It does not call the servers or approve hooks.
 The CLI reports `ADD` for pending changes, `LOCAL` for machine choices, `WARN` for optional tools or issues to review and `FAIL` for required checks.
 Doctor exits nonzero for failures or pending changes.
+`doctor` also warns about broken links into this checkout under the shared profile's `link_dirs`.
+Check the target with `readlink` before moving an obsolete link aside.
+Profile apply leaves these links alone.
 `diff` prints differences, including expected platform differences, and exits successfully if both reports were collected.
 
 The [Opto2 profile](../profiles/projects/opto2.toml) checks the saved clone's origin, commit and working tree, the Node and pnpm pins in `.mise.toml` and `package.json`, the minimum Go version in `go.mod`, PostgreSQL readiness and Redis PING on loopback.

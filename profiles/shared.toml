@@ -3,3 +3,8 @@ tools = ["git", "stow", "jq", "rg", "fish", "nvim", "rex", "tailscale", "codex",
 optional = ["claude", "agy", "gh"]
 servers = ["Ref", "exa", "jev", "chrome-devtools", "superlogical"]
 plugins = ["codex", "claude"]
+link_dirs = [
+  ".agents/skills", ".claude/skills", ".gemini/config/skills",
+  ".codex/skills", ".codex/bin", ".codex/hooks", ".codex/themes",
+  ".config/nvim/lua/plugins", ".config/rex", ".config/bash", ".config/fish", ".local/bin",
+]
