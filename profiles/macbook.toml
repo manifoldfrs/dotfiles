@@ -1,0 +1,3 @@
+packages = ["ghostty", "cursor"]
+servers = ["x", "excalidraw"]
+optional = ["xcodebuild", "cua-driver"]

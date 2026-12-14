@@ -1,0 +1,5 @@
+packages = ["bash", "git", "rex", "nvim", "bin", "antigravity", "claude", "codex", "grok"]
+tools = ["git", "stow", "jq", "rg", "fish", "nvim", "rex", "tailscale", "codex", "bun", "node", "pnpm", "plannotator", "agent-browser"]
+optional = ["claude", "agy", "gh"]
+servers = ["Ref", "exa", "jev", "chrome-devtools", "superlogical"]
+plugins = ["codex", "claude"]

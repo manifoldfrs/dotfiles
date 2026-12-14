@@ -30,6 +30,50 @@ Run `/statusline` in Codex to customize the footer.
 
 Codex can draw and read edits on a [local Excalidraw canvas](../mcp/README.md#excalidraw-in-codex).
 
+### Hand off an Opto2 chat
+
+1. On the Mac, check `ssh agentbox 'codex --version && codex login status'`.
+2. In the ChatGPT desktop app, open **Settings → Connections → SSH**, add `agentbox` and confirm it shows **Connected**.
+3. Save the repository root as a project on each host.
+   Use `~/code/optoai/opto2` on each machine and review the folder trust request.
+4. Run `dotfiles doctor agentbox --project opto2` and review `dotfiles diff agentbox --project opto2`.
+   Inspect untracked files separately with `git status --short`.
+5. Open the chat in the desktop app, let the current response finish, then select its run location in the footer.
+   Choose `agentbox`, check the branch and select **Hand off**.
+6. Verify the destination with `pwd`, `uname -sm`, `git status --short` and `node -v` in the destination worktree.
+   Use **This computer** in the same menu to bring the chat back.
+
+[OpenAI's handoff guide](https://learn.chatgpt.com/docs/remote-connections#hand-off-a-chat-between-hosts) describes the matching-project requirement and transfer of chat and Git state.
+Handoff interrupts a running response.
+Keep credentials, dependencies, services and local databases on each host.
+Rex can reconnect to an existing terminal, and `codex resume` searches the sessions on the host where you run it.
+
+### What the profiles manage
+
+`dotfiles doctor` checks the Stow plan, shared skill links, command versions, Codex login and startup configuration, hook executables, Pstack settings and cached skills, and Rex configuration.
+For MCP it checks configured entries, the referenced commands and required login-shell variables.
+It does not call the servers or approve hooks.
+The CLI reports `ADD` for pending changes, `LOCAL` for machine choices, `WARN` for optional tools or issues to review and `FAIL` for required checks.
+Doctor exits nonzero for failures or pending changes.
+`diff` prints differences, including expected platform differences, and exits successfully if both reports were collected.
+
+The [Opto2 profile](../profiles/projects/opto2.toml) checks the saved clone's origin, commit and working tree, the Node and pnpm pins in `.mise.toml` and `package.json`, the minimum Go version in `go.mod`, PostgreSQL readiness and Redis PING on loopback.
+It leaves the checkout untouched.
+Verify dependencies, pgvector and migrations with the project's own setup and test commands in each new worktree.
+On agentbox, install Go and the pinned Node major with `brew install go node@24` and keep pnpm at the version specified by the project.
+Use PostgreSQL 18 with pgvector on port 55432 and Redis on port 56379.
+For headless browser checks on Ubuntu, use Google Chrome stable with the distribution's Chrome sandbox policy.
+
+`dotfiles plan` lists missing links and template keys and shows the plugin commands that `dotfiles apply` will run.
+Apply checks the plan again, validates Stow in isolation, adds missing links and installs missing Pstack plugins through the native CLIs.
+It leaves explicitly disabled plugins alone.
+It fills missing terminal settings, hook and code-mode flags and entire missing MCP registrations from the Codex template.
+Existing server definitions stay intact, including custom arguments and authorizations.
+X and Excalidraw belong to the Mac profile.
+An existing model, reasoning effort, memory preference, project trust decision or authentication file stays local.
+Before it patches an existing TOML file, the CLI checks the parsed result and saves a private `~/.codex/config.toml.backup.YYYYMMDDhhmmss`.
+Rerun the plan after interruptions and start a fresh Codex session to load changes.
+
 ### Codex terminal shortcuts
 
 | Shortcut | Action |

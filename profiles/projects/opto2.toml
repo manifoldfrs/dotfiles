@@ -1,0 +1,4 @@
+directory = "code/optoai/opto2"
+repository = "joinopto/opto2"
+postgres_port = 55432
+redis_port = 56379

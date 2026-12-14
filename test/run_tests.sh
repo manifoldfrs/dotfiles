@@ -30,6 +30,7 @@ pass "Shell syntax is valid"
 
 bash test/bash_path_test.sh "$DOTFILES_DIR"
 bash test/project_node_test.sh "$DOTFILES_DIR"
+python3 test/dotfiles_test.py
 bash test/stow_preflight_test.sh "$DOTFILES_DIR"
 if command -v node >/dev/null 2>&1; then
     bash test/backup_npm_test.sh "$DOTFILES_DIR"

@@ -94,6 +94,38 @@ How `scripts/stow.sh` adapts automatically on Linux:
 
 After applying dotfiles as `frshbb`, follow [docs/plans/remote-agent-server.md](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) (Phases 5–8; skip Phase 6's clone and Stow steps, which you just did) for Linuxbrew, the server toolchain, and harness installs (run `brew install fish` as `frshbb` after Phase 5 if desired), and see [docs/rex.md](docs/rex.md#remote-server-on-agentbox) for the root Rex login server setup and `agentbox-auth` sign-in flow.
 
+### Switch between the Mac and agentbox
+
+Run these checks on the Mac before moving an Opto2 chat.
+Use Python 3.11 or newer on both machines.
+If the command is missing after a pull, run `./scripts/dotfiles.py plan` and then `./scripts/dotfiles.py apply` in the checkout.
+
+```bash
+dotfiles doctor --project opto2
+dotfiles doctor agentbox --project opto2
+dotfiles diff agentbox --project opto2
+```
+
+See [Hand off an Opto2 chat](docs/agents.md#hand-off-an-opto2-chat) for the desktop setup and project checks.
+To update the managed links, shared skills, Pstack installation and missing Codex settings, review each plan first.
+The SSH commands use the existing `agentbox` alias and its own checkout at `~/code/personal/dotfiles`.
+
+```bash
+cd ~/code/personal/dotfiles
+git pull --ff-only
+ssh agentbox 'git -C ~/code/personal/dotfiles pull --ff-only'
+dotfiles plan
+dotfiles plan agentbox
+dotfiles apply
+dotfiles apply agentbox
+```
+
+Remote apply requires matching dotfiles commits and no tracked changes on agentbox under `profiles/`, `scripts/` or `stow/`.
+It never pushes or pulls Git changes itself.
+The [shared profile](profiles/shared.toml) combines with [macbook](profiles/macbook.toml) on macOS or [agentbox](profiles/agentbox.toml) on Linux.
+Profile apply stops at conflicting files and leaves unrelated links alone.
+Use the full Stow workflow below for initial setup, backups of known conflicts or migration of an old linked Codex config.
+
 ### Day-to-day updates
 
 Standalone `./scripts/stow.sh apply` requires `stow` and `jq`.
@@ -111,7 +143,7 @@ It also moves known conflicting files (Bash, Codex, Claude Code, Cursor, and sha
 `dry-run` runs plain `stow -n` without those backups, so it may flag auto-backed-up files alongside unexpected conflicts; only conflicts outside the auto-backup list need manual moves (see [Troubleshooting](#troubleshooting)).
 Use `./scripts/stow.sh delete` to remove managed symlinks, and `./scripts/bootstrap.sh` only on macOS when you want packages, plugins, and tooling refreshed.
 
-The default `STOW_PACKAGES` list in `scripts/stow.sh` is `bash git ghostty rex nvim bin antigravity claude codex cursor`.
+The default `STOW_PACKAGES` list in `scripts/stow.sh` is `bash git ghostty rex nvim bin antigravity claude codex cursor grok`.
 
 To restow a single simple leaf package (`nvim`, `git`, `ghostty`, or `rex`) by hand:
 

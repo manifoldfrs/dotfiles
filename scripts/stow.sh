@@ -60,12 +60,13 @@ error() { echo -e "${RED}[ERROR]${NC} $1"; exit 1; }
 usage() {
     local status=${1:-1}
 
-    echo "Usage: $0 [apply|dry-run|delete]"
+    echo "Usage: $0 [apply|dry-run|delete] or $0 profile-plan|profile-apply PACKAGE..."
     echo ""
     echo "Commands:"
     echo "  apply    Validate in isolation, then restow managed dotfiles into home"
     echo "  dry-run  Preview Stow changes without modifying files"
     echo "  delete   Remove Stow-managed symlinks from home"
+    echo "  profile-plan, profile-apply   Preview or add missing links for dotfiles profiles"
     exit "$status"
 }
 
@@ -365,6 +366,17 @@ backup_shared_skill_targets() {
 parse_args() {
     ACTION=dry-run
 
+    if [[ ${1:-} == profile-plan || ${1:-} == profile-apply ]]; then
+        ACTION=$1
+        shift
+        [[ $# -gt 0 ]] || usage
+        for package in "$@"; do
+            has_stow_package "$package" || error "Unknown package: $package"
+        done
+        STOW_PACKAGES=("$@")
+        return
+    fi
+
     while [ "$#" -gt 0 ]; do
         case "$1" in
             apply|dry-run|delete)
@@ -395,6 +407,7 @@ has_stow_package() {
 }
 
 ensure_shared_skill_folder_links() {
+    local mode=${1:-apply}
     local skill_dir
     local src
     local dest
@@ -406,7 +419,9 @@ ensure_shared_skill_folder_links() {
     fi
 
     for target_dir in "${SKILL_TARGET_DIRS[@]}"; do
-        mkdir -p "$target_dir"
+        if [[ $mode != plan ]]; then
+            mkdir -p "$target_dir"
+        fi
 
         for skill_dir in "$AGENT_SKILLS_DIR"/*; do
             if [ ! -f "$skill_dir/SKILL.md" ]; then
@@ -416,12 +431,23 @@ ensure_shared_skill_folder_links() {
             src="$skill_dir"
             dest="$target_dir/$(basename "$skill_dir")"
 
+            if [[ $mode == plan ]]; then
+                if [[ -L $dest && $dest -ef $src ]]; then
+                    continue
+                fi
+                if [[ -e $dest || -L $dest ]]; then
+                    error "Conflicting skill: $dest"
+                fi
+                printf 'LINK: %s => %s\n' "${dest#"$HOME"/}" "$src"
+                continue
+            fi
+
             if [ -L "$dest" ]; then
                 link_dest="$(readlink "$dest")"
                 if [ "$link_dest" = "$src" ]; then
                     continue
                 fi
-                if is_stow_managed_link "$dest"; then
+                if [[ $mode == apply ]] && is_stow_managed_link "$dest"; then
                     ln -sfn "$src" "$dest"
                     info "Repointed agent skill folder: $dest -> $src"
                     continue
@@ -437,6 +463,7 @@ ensure_shared_skill_folder_links() {
             info "Linked agent skill folder: $dest -> $src"
         done
 
+        [[ $mode == apply ]] || continue
         # A skill deleted from the repo leaves its link behind, so drop dangling links into the repo's skills.
         for dest in "$target_dir"/*; do
             if [ -L "$dest" ] && [ ! -e "$dest" ] && is_stow_managed_link "$dest"; then
@@ -523,6 +550,17 @@ parse_args "$@"
 require_stow
 
 case "$ACTION" in
+    profile-plan|profile-apply)
+        if [[ $ACTION == profile-apply ]]; then
+            "$DOTFILES_DIR/scripts/validate-dotfiles.sh" "$DOTFILES_DIR" "${STOW_PACKAGES[@]}"
+        fi
+        dry_run_dotfiles
+        ensure_shared_skill_folder_links plan
+        if [[ $ACTION == profile-apply ]]; then
+            stow "${STOW_FLAGS[@]}" "${STOW_PACKAGES[@]}"
+            ensure_shared_skill_folder_links add
+        fi
+        ;;
     apply)
         apply_dotfiles
         ;;
