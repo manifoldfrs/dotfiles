@@ -8,6 +8,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 if sys.version_info < (3, 11):
@@ -159,6 +160,55 @@ def login_has_keys(keys):
     return run("/bin/bash", "-lc", check, "bash", *keys).returncode == 0
 
 
+def hook_status():
+    server = subprocess.Popen(
+        ["codex", "app-server", "--listen", "stdio://"],
+        cwd=HOME,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+
+    def send(message):
+        print(json.dumps(message), file=server.stdin, flush=True)
+
+    def request(number, method, params):
+        send({"id": number, "method": method, "params": params})
+        for line in server.stdout:
+            response = json.loads(line)
+            if response.get("id") == number:
+                return response["result"]
+        raise ValueError("Missing app-server response")
+
+    # Keep stdin open until hooks/list returns. EOF cancels pending app-server requests.
+    timeout = threading.Timer(10, server.kill)
+    timeout.start()
+    try:
+        with server:
+            request(
+                1,
+                "initialize",
+                {
+                    "clientInfo": {"name": "dotfiles", "version": "1"},
+                    "capabilities": {"experimentalApi": True},
+                },
+            )
+            send({"method": "initialized"})
+            entry = request(2, "hooks/list", {"cwds": [str(HOME)]})["data"][0]
+    finally:
+        timeout.cancel()
+    if entry.get("errors"):
+        return ["WARN", "check errors in /hooks"]
+    active = [hook for hook in entry["hooks"] if hook["enabled"]]
+    if not active:
+        return ["WARN", "no enabled hooks in /hooks"]
+    pending = sum(hook["trustStatus"] not in ("trusted", "managed") for hook in active)
+    if pending:
+        return ["WARN", f"{pending} need review in /hooks"]
+    return ["PASS", f"{len(active)} trusted or managed"]
+
+
 def codex_checks(profile, config, report):
     for label, command in (
         ("login", ["login", "status"]),
@@ -173,6 +223,10 @@ def codex_checks(profile, config, report):
     if hooks is False:
         report["codex.hooks"] = ["WARN", "disabled locally"]
     elif hooks:
+        try:
+            report["codex.hooks"] = hook_status()
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError):
+            report["codex.hooks"] = ["WARN", "could not check /hooks"]
         definitions = json.loads((ROOT / "stow/codex/.codex/hooks.json").read_text())
         groups = (group for event in definitions["hooks"].values() for group in event)
         for hook in (item for group in groups for item in group["hooks"]):

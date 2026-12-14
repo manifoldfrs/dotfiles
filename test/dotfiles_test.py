@@ -189,6 +189,33 @@ fi""",
         for link in (skill, retired, foreign):
             self.assertTrue(link.is_symlink())
 
+    def test_doctor_reports_hook_trust_without_approving(self):
+        config = self.initial.replace(b"hooks = false", b"hooks = true")
+        self.config.write_bytes(config)
+        self.stub(
+            "codex",
+            """if [[ $1 == app-server && $2 == --listen ]]; then
+    read -r request
+    echo '{"id":1,"result":{}}'
+    read -r initialized
+    read -r request
+    [[ $request == *hooks/list* ]] || exit 1
+    echo '{"id":2,"result":{"data":[{"errors":[],"hooks":[
+        {"enabled":true,"trustStatus":"trusted"},
+        {"enabled":true,"trustStatus":"untrusted"},
+        {"enabled":true,"trustStatus":"modified"},
+        {"enabled":false,"trustStatus":"untrusted"}
+    ]}]}}' | tr -d '\\n'
+    echo
+fi""",
+        )
+        report = self.cli("doctor", ok=False)
+        self.assertIn("WARN   codex.hooks", report)
+        self.assertIn("2 need review in /hooks", report)
+        self.assertEqual(self.config.read_bytes(), config)
+        self.stub("codex", "echo PRIVATE_SENTINEL")
+        self.assertIn("could not check /hooks", self.cli("doctor", ok=False))
+
     def test_bad_targets_and_projects_cannot_reach_ssh(self):
         self.stub("ssh", 'touch "$HOME/ssh-called"')
         self.cli("apply", "-oProxyCommand=id", ok=False)

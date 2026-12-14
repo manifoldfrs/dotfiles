@@ -51,6 +51,9 @@ Rex can reconnect to an existing terminal, and `codex resume` searches the sessi
 ### What the profiles manage
 
 `dotfiles doctor` checks the Stow plan, shared skill links, command versions, Codex login and startup configuration, hook executables, Pstack settings and cached skills, and Rex configuration.
+It asks the local Codex app server for the trust status of enabled hooks in your home directory.
+If it reports modified or untrusted hooks, open `/hooks` in Codex on that host and review each command.
+Older versions without `hooks/list` produce a warning.
 For MCP it checks configured entries, the referenced commands and required login-shell variables.
 It does not call the servers or approve hooks.
 The CLI reports `ADD` for pending changes, `LOCAL` for machine choices, `WARN` for optional tools or issues to review and `FAIL` for required checks.
