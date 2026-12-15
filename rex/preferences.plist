@@ -104,6 +104,8 @@
 	</data>
 	<key>Workspace.shellIconTheme</key>
 	<string>themed</string>
+	<key>Workspace.showsProgramActivityDockBadge</key>
+	<false/>
 	<key>Workspace.sidebarCollapsed</key>
 	<false/>
 	<key>Workspace.sidebarPosition</key>
