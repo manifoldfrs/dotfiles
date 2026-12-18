@@ -1,21 +1,27 @@
 # Rex Terminal and `agentbox`
 
 Rex (beta) is the default terminal and multiplexer on macOS and iOS.
-Its tracked configuration lives in [`stow/rex/.config/rex/init.lua`](../stow/rex/.config/rex/init.lua) alongside the Lua modules it requires for keybindings, editor `Cmd` keys, annotations, and Neovim split navigation.
-Bindings in `init.lua` also apply to sessions on remote hosts.
+The [Lua configuration](../stow/rex/.config/rex/init.lua) defines [keybindings](#keybindings) for both local and remote sessions.
+Rex stores [app settings](#app-settings-one-time-per-machine) separately on each Mac.
+
+- **First connection** — [Set up the server](#remote-server-on-agentbox), [connect the Mac](#mac-app-setup-once-per-mac) and [sign in to tools](#signing-in-to-tools-from-agentbox).
+- **Daily use** — [Open a session on the Mac](#daily-use-on-the-mac) or [connect from an iPhone](#on-the-iphone).
+- **Problems** — Check [troubleshooting](#troubleshooting) and [known beta gaps](#known-rex-beta-gaps).
 
 ## Local setup
 
-Rex installs from its DMG and updates itself, so install it separately from Homebrew.
-Rex does not add its CLI directory to `PATH`; `stow/bash/.config/bash/environment.bash` adds `$REX_BIN_DIR`.
+1. Install [Rex](https://www.superlogical.com/rex/docs/installation) from the DMG.
+   Rex updates itself outside Homebrew.
+2. [Bootstrap the Mac](../README.md#new-mac) or [apply the Stow packages](../README.md#day-to-day-updates) on an existing setup.
+3. Quit Rex and run `./scripts/rex_prefs.sh load` from the checkout in another terminal.
+   Bootstrap skips this step.
+4. Reopen Rex in a Bash login pane so `environment.bash` adds `$REX_BIN_DIR` to `PATH`.
+   Run `rex config reload`, then check that `rex keymap` prints the bindings without warnings.
 
-After running `./scripts/stow.sh apply`, quit Rex and run `./scripts/rex_prefs.sh load` once per Mac to restore tracked app settings (see [App settings](#app-settings-one-time-per-machine)); `scripts/bootstrap.sh` does not run this automatically.
-Then open a Rex pane configured for Bash login (so `$REX_BIN_DIR` is on `PATH`), reload and verify the keymap, and register Rex's agent hooks:
+If you skipped bootstrap or installed Rex afterward, register its agent hooks manually.
 
 ```bash
-rex config reload
-rex keymap   # should load without warnings
-rex skill setup --session-naming
+rex skill setup --agent codex --agent claude --session-naming
 ```
 
 Open Neovim once so lazy.nvim installs `vim-rex-navigator`.

@@ -1,15 +1,21 @@
 # MCP Configurations
 
-Model Context Protocol (MCP) server configurations shared across coding-agent harnesses.
+Run the commands in this guide from the repository root.
+
+- For a new machine, [set your API keys](#api-keys), then follow the steps for [Codex](#codex), [Claude Code](#claude-code) or [Antigravity CLI](#antigravity-cli).
+- To check which tools are available, see [configured servers](#configured-servers), [X search](#x-search-in-codex) and [Excalidraw](#excalidraw-in-codex).
 
 ## Source of truth and sync
 
-[`shared/servers.json`](shared/servers.json) defines the shared MCP servers.
-Codex owns its Jev and Excalidraw entries in [`stow/codex/.codex/config.toml`](../stow/codex/.codex/config.toml).
-Edit shared servers there, then sync the other harnesses:
+Edit [`shared/servers.json`](shared/servers.json) for shared Model Context Protocol (MCP) servers.
+For Codex’s own Jev and Excalidraw entries, edit the [Codex template](../stow/codex/.codex/config.toml) directly.
 
-- **Codex:** run `./scripts/harness_sync.sh` to regenerate the shared server blocks in the Codex template (`scripts/validate-dotfiles.sh` fails if they drift).
-- **Claude Code:** run `./mcp_setup.sh install-claude` to import the shared servers into machine-local `~/.claude.json`.
+After changing shared servers, update each harness.
+
+1. Run `./scripts/harness_sync.sh` to regenerate the shared blocks in the Codex template.
+   The isolated preflight checks that these blocks match the shared definitions.
+2. Copy the desired changes into any existing `~/.codex/config.toml` and restart Codex.
+3. Run `./mcp_setup.sh install-claude` to import shared servers, then restart Claude Code.
 
 | Harness | Config file | How it stays in sync |
 | --- | --- | --- |

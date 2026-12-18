@@ -1,7 +1,17 @@
 # AI Agent Harnesses
 
 Codex is the primary harness, with Claude Code for Opus and Fable and Antigravity CLI for Gemini Neon.
-See [GLOSSARY.md](../GLOSSARY.md) for the terminology used here, [docs/skills.md](skills.md) for the generated skill catalog, and [mcp/README.md](../mcp/README.md) for MCP server details.
+
+| Task | Where to start |
+| --- | --- |
+| Work across hosts | [Move an Opto2 chat](#hand-off-an-opto2-chat) or [hand off a long task](#handing-off-a-long-task) |
+| Use Codex in a terminal | [Shortcuts](#codex-terminal-shortcuts) and [session resume commands](#resuming-sessions) |
+| Review work | [Council](#council), [Pstack](#pstack-in-codex-and-claude-code), [Plannotator](#planning-and-review-plannotator) or [HTML reviews](#html-artifact-reviews) |
+| Manage skills | [Browse shared skills](skills.md), [update the catalog](#shared-skill-catalog) or [install in Work and Cloud](#distribute-shared-skills) |
+| Configure integrations | [MCP servers](../mcp/README.md), [Jev](#jev-judgments) and [browser automation](#browser-and-desktop-automation) |
+| Check permissions | [Global rules](#global-rules) and [guardrails](#guardrails) |
+
+See the [glossary](../GLOSSARY.md) for terms used throughout this guide.
 
 ## Harness roles
 
@@ -19,7 +29,8 @@ The retired Pi and OpenCode configurations are preserved under [`old/stow/`](../
 The tracked template (`stow/codex/.codex/config.toml`) defaults to GPT-6.2 Sol at medium reasoning.
 On macOS and Linux, `scripts/stow.sh apply` seeds a missing `~/.codex/config.toml` from the template, preserves existing local configs, and converts legacy Stow links to local copies.
 Codex saves reasoning changes and other preferences to the machine-local file.
-To restore approval prompts and workspace isolation for a session:
+The template enables hooks and leaves approval and sandbox policies unset.
+For on-request approvals and the workspace sandbox, start a session with these flags.
 
 ```bash
 codex -a on-request -s workspace-write

@@ -1,43 +1,25 @@
 # dotfiles
 
-My macOS and Ubuntu (`agentbox`) development setup, managed with [GNU Stow](https://www.gnu.org/software/stow/).
-Each folder under `stow/` is a package that mirrors `$HOME`, so `stow/nvim/.config/nvim/init.lua` links to `~/.config/nvim/init.lua`.
+Personal development setup for macOS and Ubuntu (`agentbox`).
+[GNU Stow](https://www.gnu.org/software/stow/) links files from this checkout into your home directory.
+For example, editing `~/.config/nvim/init.lua` changes `stow/nvim/.config/nvim/init.lua` in Git.
 
 [![Test Dotfiles](https://github.com/manifoldfrs/dotfiles/actions/workflows/test.yml/badge.svg)](https://github.com/manifoldfrs/dotfiles/actions/workflows/test.yml)
 
-## Documentation map
-
-| Guide | What it covers |
-| --- | --- |
-| [docs/macos-preferences.md](docs/macos-preferences.md) | Personal macOS settings and Mac App Store utilities to restore on a new Mac. |
-| [docs/rex.md](docs/rex.md) | Rex keybindings, app settings, `agentbox` remote server, `agentbox-auth`, iOS setup, and beta gaps. |
-| [docs/agents.md](docs/agents.md) | Codex, Council, Claude Code, Antigravity, shared rules and skills, and guardrails. |
-| [docs/skills.md](docs/skills.md) | Generated catalog of shared agent skills and ownership. |
-| [mcp/README.md](mcp/README.md) | Shared MCP servers including X search from Fish with plain `codex`, Codex-owned Jev, harness sync, Claude Code import, and API keys. |
-| [GLOSSARY.md](GLOSSARY.md) | Glossary for the configuration lifecycle (*tracked source*, *live configuration*, *apply*, *capture*) and agent terms. |
-| [AGENTS.md](AGENTS.md) | Repository guide and validation checks for coding agents working in this repo. |
-
-## The stack
-
-| Layer | Choice | Notes |
-| --- | --- | --- |
-| Terminal + multiplexer | [Rex](https://www.superlogical.com/rex/docs/installation) (beta) | Default on macOS and iOS (Ghostty fallback on Mac) |
-| Editor / IDE | Neovim, Cursor | `lazy.nvim` + Lua plugins in `stow/nvim/.config/nvim/`, Cursor user config in `stow/cursor/`, retired Zed archived under `old/` |
-| Shell | Fish + FZF + Atuin + zoxide | Interactive Bash login starts Fish; Bash still runs scripts and agent commands |
-| Primary agent harness | Codex | Owns global rules and guardrail hooks in `stow/codex/.codex/` and shared skills in `stow/codex/skills/shared/` |
-| Council reviewers | Codex CLI, Claude Code, Antigravity CLI | Codex runs each model through its own command-line tool |
-
-Rex, Neovim, Codex, Claude Code, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
-Antigravity CLI inherits the Rex palette with its **Terminal** color scheme.
-The terminal font is **MonoLisaCode 14 pt** where the app allows it.
-Rex is the exception because its theme and font live in app settings rather than `init.lua` (see [docs/rex.md](docs/rex.md#app-settings-one-time-per-machine)).
-
 ## Quick start
+
+| I want to… | Start here |
+| --- | --- |
+| Set up a machine | [New Mac](#new-mac) or [Ubuntu server](#agentbox-ubuntu) |
+| Update an existing setup | [Restow one machine](#day-to-day-updates) or [sync both profiles](#update-both-machines) |
+| Work remotely | [Rex sessions](docs/rex.md#daily-use-on-the-mac) or [Codex chat handoff](#switch-between-the-mac-and-agentbox) |
+| Find shortcuts | [Rex](docs/rex.md#keybindings), [Neovim](#neovim), [Fish](#shell), [Codex](docs/agents.md#codex-terminal-shortcuts) |
+| Edit or check the configuration | [Repository layout](#repository-layout), [validation](#validation), [troubleshooting](#troubleshooting) |
 
 ### New Mac
 
-1. Install [Rex](https://www.superlogical.com/rex/docs/installation) from its DMG first (it self-updates outside Homebrew) so bootstrap can run `rex skill setup --agent codex --agent claude --session-naming` automatically.
-2. Clone to `~/code/personal/dotfiles` (use the HTTPS URL on a fresh Mac before GitHub SSH keys are set up, or `git@github.com:manifoldfrs/dotfiles.git` once SSH is configured) and run bootstrap:
+Install [Rex](https://www.superlogical.com/rex/docs/installation) from the DMG first so bootstrap can register its Codex and Claude Code hooks.
+Use HTTPS to clone before you have GitHub SSH keys.
 
 ```bash
 git clone https://github.com/manifoldfrs/dotfiles.git ~/code/personal/dotfiles
@@ -45,17 +27,52 @@ cd ~/code/personal/dotfiles
 ./scripts/bootstrap.sh
 ```
 
-What `bootstrap.sh` does:
+Bootstrap installs Homebrew packages and casks, global npm tools, Claude Code, the `anti-slop` runtime and Plannotator.
+It backs up known conflicts, applies the Stow packages, registers Claude Code’s MCP servers, installs Herdr annotations and restores Neovim plugins from `lazy-lock.json`.
 
-- Installs Homebrew, `Brewfile` packages/casks (including `pnpm`), global npm packages, the `anti-slop` runtime, and Plannotator.
-- Installs Claude Code with its native installer.
-- Backs up conflicting live files (`.backup.YYYYMMDDhhmmss`) and applies all Stow packages.
-- Registers Claude Code's MCP servers, installs the Herdr annotation plugin used by Rex, restores Neovim plugins from `lazy-lock.json`, and runs `rex skill setup --agent codex --agent claude --session-naming` when Rex is present.
+1. Quit Rex and run `./scripts/rex_prefs.sh load` from another terminal.
+   If you installed Rex after bootstrap, follow [Rex local setup](docs/rex.md#local-setup) to register the hooks.
+2. [Set your API keys](#local-api-keys) and open a new Bash login pane.
+3. Sign in to Codex, Claude Code and Antigravity.
+   Review the Codex hooks with `/hooks`.
+4. Follow the [macOS preferences checklist](docs/macos-preferences.md).
 
-Remaining one-time steps on a new Mac:
+### `agentbox` (Ubuntu)
 
-1. Quit Rex and run `./scripts/rex_prefs.sh load` to restore tracked app settings (see [docs/rex.md](docs/rex.md#local-setup)); if you installed Rex after running `bootstrap.sh`, then reopen Rex in a Bash login pane and run `rex skill setup --agent codex --agent claude --session-naming`.
-2. Put machine-local API keys in `~/.config/bash/local.bash` (never tracked) so the next login shell loads them:
+**Skip `bootstrap.sh` on Ubuntu.**
+It installs macOS software.
+
+As **root**, install the preflight tools.
+For Linuxbrew, also complete the [build prerequisites and prefix setup](docs/plans/remote-agent-server.md#phase-2-base-server-setup).
+
+```bash
+apt update && apt install -y git stow jq ripgrep
+```
+
+Switch to **frshbb** before cloning.
+Keep this path because Claude Code plugins and the Rex server setup use it.
+
+```bash
+git clone https://github.com/manifoldfrs/dotfiles.git ~/code/personal/dotfiles
+cd ~/code/personal/dotfiles
+./scripts/stow.sh dry-run
+./scripts/stow.sh apply
+```
+
+The preview may flag Ubuntu’s default `~/.bashrc`.
+Apply backs it up and links `~/.local/bin/bash` to `/bin/bash`.
+
+1. [Set your API keys](#local-api-keys) and run `exec bash --login`.
+2. Follow [phases 5 through 8](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) for Linuxbrew, tools and agent sign-in.
+   Skip the clone and Stow commands in phase 6.
+   For Fish, run `brew install fish` as `frshbb` after phase 5.
+3. Follow the [Rex server guide](docs/rex.md#remote-server-on-agentbox) for root setup and `agentbox-auth`.
+
+### Local API keys
+
+On each machine, add these exports to `~/.config/bash/local.bash`.
+Replace the placeholders locally and keep the file out of Git.
+A new Bash login shell loads the keys before starting Fish.
 
 ```bash
 export REF_API_KEY="..."
@@ -63,52 +80,40 @@ export EXA_API_KEY="..."
 export TYPESAFE_API_KEY="..."
 ```
 
-3. Open a new Bash login pane, sign in to Codex, Claude Code, and Antigravity, and review the Codex hooks with `/hooks`.
-4. Restore personal system preferences from the [macOS preferences checklist](docs/macos-preferences.md).
+### Day-to-day updates
 
-### `agentbox` (Ubuntu)
-
-Do not run the macOS `scripts/bootstrap.sh` on `agentbox`.
-Instead, install Stow's prerequisites as `root`, then clone and apply as `frshbb`:
-
-1. As `root`, ensure the preflight tools are installed (`apt update && apt install -y git stow jq ripgrep`); if you will install Linuxbrew in Phase 5, also complete the build prerequisites and `/home/linuxbrew` prefix setup in [Phase 2](docs/plans/remote-agent-server.md#phase-2-base-server-setup).
-2. As `frshbb`, clone to `~/code/personal/dotfiles` (keep this exact path so `CLAUDE_CODE_PLUGIN_DIRS` and the root `rex_server_setup.sh` commands in `docs/rex.md` resolve) and apply with Stow:
+Use the Stow wrapper for a full refresh on one machine.
+Install `stow` and `jq` first.
+On macOS, install Homebrew Bash with `brew install bash` so the wrapper can link `~/.local/bin/bash` to Bash 4+.
 
 ```bash
-git clone https://github.com/manifoldfrs/dotfiles.git ~/code/personal/dotfiles
 cd ~/code/personal/dotfiles
-./scripts/stow.sh dry-run   # previews raw Stow conflicts; apply auto-backs up default ~/.bashrc and managed harness files
-./scripts/stow.sh apply
+git pull --ff-only
+./scripts/stow.sh dry-run
 ```
 
-`dry-run` runs plain `stow -n`, so it may flag files like Ubuntu's default `~/.bashrc` that `apply` backs up automatically.
+Review [conflicts](#troubleshooting) before running `./scripts/stow.sh apply`.
+The preview runs plain `stow -n` without backups.
+Apply validates in a temporary home first, then backs up known conflicts with a `.backup.YYYYMMDDhhmmss` suffix.
+If Stow fails, the wrapper restores those backups.
 
-3. Create machine-local `~/.config/bash/local.bash` with your API keys (same exports as macOS), then open a new login shell (`exec bash --login`).
-
-How `scripts/stow.sh` adapts automatically on Linux:
-
-- Keeps Codex's config machine-local, the same as on macOS.
-  On first setup, `apply` seeds a missing `~/.codex/config.toml` with GPT-6.2 Sol at medium reasoning.
-  It converts legacy Stow links to local copies and still links `AGENTS.md`, skills, hooks, and themes.
-- Creates `~/.local/bin/bash` pointing to `/bin/bash` (instead of Homebrew Bash 4+ on macOS) for scripts that use the local Bash link.
-
-After applying dotfiles as `frshbb`, follow [docs/plans/remote-agent-server.md](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) (Phases 5–8; skip Phase 6's clone and Stow steps, which you just did) for Linuxbrew, the server toolchain, and harness installs (run `brew install fish` as `frshbb` after Phase 5 if desired), and see [docs/rex.md](docs/rex.md#remote-server-on-agentbox) for the root Rex login server setup and `agentbox-auth` sign-in flow.
-
-### Switch between the Mac and agentbox
-
-In the ChatGPT desktop app, switch to **Codex** and start a chat in **opto2 · agentbox** to work on the droplet.
-To start on the Mac and move later, [fork the Opto2 handoff starter](docs/agents.md#hand-off-an-opto2-chat).
-The tested Mac app can’t move chats with paginated history.
-
-Run these checks on the Mac before moving an Opto2 chat.
-Use Python 3.11 or newer on both machines.
-If the command is missing after a pull, run `./scripts/dotfiles.py plan` and then `./scripts/dotfiles.py apply` in the checkout.
+For a single package such as `nvim`, `git`, `ghostty` or `rex`, substitute its name in this command.
 
 ```bash
-dotfiles doctor --project opto2
-dotfiles doctor agentbox --project opto2
-dotfiles diff agentbox --project opto2
+stow --no-folding -R -v -t "$HOME" -d stow nvim
 ```
+
+Use `./scripts/stow.sh apply` for `codex` and `bash` so local Codex config setup, shared skills, and `~/.local/bin/bash` are handled.
+
+- To remove managed links, run `./scripts/stow.sh delete`.
+- To refresh packages and plugins on macOS, run `./scripts/bootstrap.sh`.
+- To capture live settings, run `./scripts/backup.sh` and review `git diff` before committing.
+  Backup skips agent accounts and runtime state.
+
+### Update both machines
+
+Use Python 3.11 or newer on both hosts.
+If `dotfiles` is missing after pulling, run `./scripts/dotfiles.py plan` in the checkout and review it before running `./scripts/dotfiles.py apply`.
 
 To update the managed links, shared skills, Pstack installation and missing Codex settings, review each plan first.
 The SSH commands use the existing `agentbox` alias and its own checkout at `~/code/personal/dotfiles`.
@@ -119,6 +124,11 @@ git pull --ff-only
 ssh agentbox 'git -C ~/code/personal/dotfiles pull --ff-only'
 dotfiles plan
 dotfiles plan agentbox
+```
+
+If both plans look right, apply them from the Mac.
+
+```bash
 dotfiles apply
 dotfiles apply agentbox
 ```
@@ -127,37 +137,29 @@ Remote apply requires matching dotfiles commits and no tracked changes on agentb
 It never pushes or pulls Git changes itself.
 The [shared profile](profiles/shared.toml) combines with [macbook](profiles/macbook.toml) on macOS or [agentbox](profiles/agentbox.toml) on Linux.
 Profile apply stops at conflicting files and leaves unrelated links alone.
-Use the full Stow workflow below for initial setup, backups of known conflicts or migration of an old linked Codex config.
+Use the [Stow wrapper](#day-to-day-updates) for initial setup, backups of known conflicts or migration of an old linked Codex config.
 
-### Day-to-day updates
+### Switch between the Mac and agentbox
 
-Standalone `./scripts/stow.sh apply` requires `stow` and `jq`.
-On macOS, Homebrew `bash` (`brew install bash`) is also needed so `~/.local/bin/bash` links to Bash 4+ for agent and shell scripts (otherwise `apply` warns and skips the link).
+In the ChatGPT desktop app, switch to **Codex** and start a chat in **opto2 · agentbox** to work on the droplet.
+To start on the Mac and move later, [fork the Opto2 handoff starter](docs/agents.md#hand-off-an-opto2-chat).
+The tested Mac app can’t move chats with paginated history.
 
-```bash
-cd ~/code/personal/dotfiles
-git pull
-./scripts/stow.sh dry-run   # preview changes (also the default with no argument)
-./scripts/stow.sh apply     # validates in an isolated temporary home first, then restows into $HOME
-```
-
-`apply` runs `scripts/validate-dotfiles.sh` against a temporary home before touching `$HOME`; if validation fails, nothing changes.
-It also moves known conflicting files (Bash, Codex, Claude Code, Cursor, and shared skill folders) aside as `.backup.YYYYMMDDhhmmss` and restores them if Stow fails.
-`dry-run` runs plain `stow -n` without those backups, so it may flag auto-backed-up files alongside unexpected conflicts; only conflicts outside the auto-backup list need manual moves (see [Troubleshooting](#troubleshooting)).
-Use `./scripts/stow.sh delete` to remove managed symlinks, and `./scripts/bootstrap.sh` only on macOS when you want packages, plugins, and tooling refreshed.
-
-The default `STOW_PACKAGES` list in `scripts/stow.sh` is `bash git ghostty rex nvim bin antigravity claude codex cursor grok`.
-
-To restow a single simple leaf package (`nvim`, `git`, `ghostty`, or `rex`) by hand:
+Before moving a chat, run these checks on the Mac with [both profiles up to date](#update-both-machines).
 
 ```bash
-stow --no-folding -R -v -t "$HOME" -d stow nvim
+dotfiles doctor --project opto2
+dotfiles doctor agentbox --project opto2
+dotfiles diff agentbox --project opto2
 ```
 
-Use `./scripts/stow.sh apply` for `codex` and `bash` so local Codex config setup, shared skills, and `~/.local/bin/bash` are handled.
+## Documentation map
 
-Because Stow uses symlinks, editing either `$HOME` or the repo edits the same file.
-To capture live config back into tracked sources, run `./scripts/backup.sh` and review `git diff` before committing (agent account and runtime state are skipped).
+- [Rex](docs/rex.md) covers Mac preferences, remote sessions, iPhone access and troubleshooting.
+- [Agent guide](docs/agents.md) covers harnesses, shared rules, guardrails and reviews.
+- Browse [shared skills](docs/skills.md) and [Open Pstack skills](docs/pstack-skills.md).
+- [MCP setup](mcp/README.md) covers servers, API keys and per-harness configuration.
+- See the [glossary](GLOSSARY.md) for configuration terms and [AGENTS.md](AGENTS.md) for repository rules.
 
 ## Repository layout
 
@@ -173,9 +175,12 @@ stow/                     Stow packages, each mirroring $HOME
   claude/                 Standalone Claude Code settings and mods; links rules and hooks to codex/
   antigravity/            Antigravity global-rules plugin, PreToolUse guardrails, and Jev Stop hook; links rules and scripts to codex/
   cursor/                 Cursor settings, keybindings, tasks (Library/Application Support/Cursor/User)
+  grok/                   Grok Build settings and hooks
 cursor/extensions.txt     Cursor extension IDs; install with the app's bundled CLI
+profiles/                 Shared and host-specific configuration
 scripts/
-  bootstrap.sh            Full machine setup
+  dotfiles.py             Plan, apply, compare and check profiles
+  bootstrap.sh            Full macOS setup
   stow.sh                 apply / dry-run / delete with isolated preflight
   validate-dotfiles.sh    Isolated validation without live changes
   backup.sh               Capture live config into tracked sources
@@ -197,20 +202,21 @@ npm-global-packages.txt   Global npm packages (@openai/codex, vercel, tree-sitte
 
 ## Core tools
 
+Rex is the default terminal, Fish is the interactive shell and Bash runs scripts.
+Use [Neovim](#neovim) or [Cursor](#cursor) for editing.
+
+Rex, Neovim, Codex, Claude Code, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
+Antigravity CLI inherits the Rex palette with its **Terminal** color scheme.
+The terminal font is **MonoLisaCode 14 pt** where the app allows it.
+Rex is the exception because its theme and font live in app settings rather than `init.lua` (see [docs/rex.md](docs/rex.md#app-settings-one-time-per-machine)).
+
 ### Rex and `agentbox`
 
 Rex (`stow/rex/.config/rex/init.lua`) uses `Ctrl-a` as its prefix (`Ctrl-a Ctrl-a` sends a literal `Ctrl-a`) and hands off `Ctrl-h/j/k/l` seamlessly with Neovim via `vim-rex-navigator`.
 After applying Stow, verify the config with `rex config reload && rex keymap`.
 
-Daily remote sessions on `agentbox`:
-
-```bash
-rexbox                                  # list sessions on agentbox
-rexbox opto2 code/optoai/opto2          # open or create opto2 in ~/code/optoai/opto2
-rex -S agentbox kill opto2              # end a session
-```
-
-See [docs/rex.md](docs/rex.md) for the full keymap table, `rex_prefs.sh` app settings, `agentbox` server setup, `agentbox-auth` sign-ins, iOS setup, troubleshooting, and known beta gaps.
+Run `rexbox` to list remote sessions or `rexbox opto2 code/optoai/opto2` to open or create one.
+See [daily Rex commands](docs/rex.md#daily-use-on-the-mac) and [server setup](docs/rex.md#remote-server-on-agentbox).
 
 ### Neovim
 
@@ -275,62 +281,21 @@ Leaving the checkout in Fish restores the previous Node search path.
 
 ### AI agents
 
-Codex is the primary harness and runs Council reviews through Codex CLI, Claude Code, and Antigravity CLI.
-See [Codex terminal shortcuts](docs/agents.md#codex-terminal-shortcuts) for the reasoning and transcript key bindings.
-Codex hosts pstack directly through the Open Pstack plugin ([docs/agents.md](docs/agents.md#pstack-in-codex)).
-The [pstack PR watcher launcher](docs/agents.md#pstack-in-codex) keeps its dependencies outside the plugin directory.
-It pairs GPT-6.2 Sol Medium and Opus 5.5 High for Arena candidate work, Architect, and Interrogate with read-only Gemini 4 Neon High through Antigravity CLI.
-Pstack also uses Gemini 4 Neon High for its `judgment and prose` role in multi-phase planning.
-Use [`$bro-neon`](docs/agents.md#shared-skill-catalog) for a paste-ready Antigravity prompt when you want Neon to rewrite a reply.
-The tracked macOS Codex config disables routine command approvals and the filesystem sandbox while keeping guardrail hooks enabled.
-Codex and Claude Code share the global `AGENTS.md`, shell guardrails, skill catalog, and MCP definitions.
-[Grok Build](docs/agents.md#grok-build) uses the shared rules and guardrails, and discovers the shared skills, Pstack, and MCP registrations.
-Its hook configuration is installed as a regular file so the read-only sandbox can start.
-[Antigravity runs Neon through its own CLI](docs/agents.md#harness-roles).
+Codex is the primary harness.
+The [Codex template](stow/codex/.codex/config.toml) enables hooks and leaves approval and sandbox policies unset.
+Run `codex -a on-request -s workspace-write` for one session with on-request approvals and the workspace sandbox.
 
-To resume a Codex session from the terminal:
-
-| Command | Behavior |
+| Task | Guide |
 | --- | --- |
-| `codex resume --last` | Resume the most recent interactive session for the current directory. |
-| `codex resume --last --all` | Resume the most recent interactive session across directories. |
-| `codex resume` | Open the session picker for the current directory. |
-
-Common cross-harness commands:
-
-```bash
-codex -a on-request -s workspace-write     # restore Codex approval prompts and workspace sandbox
-./scripts/update_agent_skills.sh --check   # check shared skills for upstream drift
-./scripts/skill_catalog.sh                 # regenerate docs/skills.md
-./scripts/harness_sync.sh                  # sync Codex MCP registrations and the Claude Jev mod
-```
-
-See [docs/agents.md](docs/agents.md) for Council setup, Gemini 4 Neon, pstack, PR drafting, extensions/mods, guardrails, and Plannotator.
-
-See [Excalidraw in Codex](mcp/README.md#excalidraw-in-codex) for editable diagrams on a local canvas.
+| Resume work | [Session picker and resume commands](docs/agents.md#resuming-sessions) |
+| Get a second opinion | [Council](docs/agents.md#council) and [Pstack workflows and PR watcher](docs/agents.md#pstack-in-codex-and-claude-code) |
+| Choose a model or CLI | [Harness roles](docs/agents.md#harness-roles) and [Grok Build](docs/agents.md#grok-build) |
+| Update or regenerate shared skills | [Skill catalog and maintenance commands](docs/agents.md#shared-skill-catalog) |
+| Draw diagrams | [Excalidraw in Codex](mcp/README.md#excalidraw-in-codex) |
 
 ### Shared skills in ChatGPT Work and Codex Cloud
 
-From the dotfiles checkout, export the full shared catalog from a pinned Git commit.
-
-```bash
-DOTFILES_COMMIT="$(git rev-parse HEAD)"
-./scripts/distribute_agent_skills.sh export ./dotfiles-shared-skills.tar.gz "$DOTFILES_COMMIT"
-```
-
-On your Mac, register the plugin for installation or refresh in **Plugins → Personal**.
-
-```bash
-./scripts/distribute_agent_skills.sh install-work ./dotfiles-shared-skills.tar.gz
-```
-
-In the cloud environment setup session, run the installer as the task user.
-
-```bash
-bash ./scripts/distribute_agent_skills.sh install-cloud ./dotfiles-shared-skills.tar.gz
-```
-
-See the [installation, publishing, and runtime instructions](docs/agents.md#distribute-shared-skills).
+[Export the catalog from a pinned commit](docs/agents.md#distribute-shared-skills), then follow the installer for [ChatGPT desktop Work](docs/agents.md#chatgpt-desktop-work) or [Codex Cloud](docs/agents.md#codex-cloud).
 
 ### Extra tools in `bin/`
 
@@ -349,12 +314,19 @@ See the [installation, publishing, and runtime instructions](docs/agents.md#dist
 
 ## Validation
 
+Run checks from the repository root.
+The [preflight](scripts/validate-dotfiles.sh) uses a temporary home and leaves live settings alone.
+
 ```bash
-./scripts/validate-dotfiles.sh                                           # full isolated preflight, no live changes
-for f in scripts/*.sh stow/bash/.bashrc; do bash -n "$f"; done           # shell syntax spot check
-bash test/run_tests.sh                                                   # shell test suite
-bash test/nvim_plugin_safety.sh --base-ref HEAD                          # isolated Neovim plugin check
-docker build -t dotfiles-test -f test/Dockerfile . && docker run --rm dotfiles-test
+./scripts/validate-dotfiles.sh
+bash test/run_tests.sh
+```
+
+To run the Ubuntu suite in Docker, build the image first.
+
+```bash
+docker build -t dotfiles-test -f test/Dockerfile .
+docker run --rm dotfiles-test
 ```
 
 For Neovim startup changes, use the [isolated startup check](.github/workflows/test.yml) in CI.
@@ -363,10 +335,33 @@ See [AGENTS.md](AGENTS.md) for validation requirements.
 
 ## Troubleshooting
 
-- **Stow reports conflicts:** `./scripts/stow.sh apply` auto-backs up known managed targets, while unexpected conflicts (such as `~/.config/nvim`, `~/.gitconfig`, `~/.gitignore_global`, `~/.config/ghostty/config`, `~/.config/rex/*`, or a regular file or directory at `~/.local/bin/bash`) must be moved aside manually.
-  Use `./scripts/stow.sh dry-run` to inspect Stow file conflicts (conflicts on targets `apply` backs up automatically can be disregarded) and the `./scripts/stow.sh apply` error for wrapper-only checks such as `~/.local/bin/bash`.
-  Check a file (not an ordinary parent directory, because `--no-folding` creates real directories) with e.g. `readlink ~/.config/nvim/init.lua`, move aside only the exact conflicting path named in the error (including an unmanaged symlink itself rather than its target) with `.backup.$(date +%Y%m%d%H%M%S)`, and re-run `./scripts/stow.sh apply`.
-- **Edits to `~/.config/...` do not appear in `git diff`:** run `readlink` on the specific file (for example, `readlink ~/.config/nvim/init.lua`); if it does not point into this repo, re-run `./scripts/stow.sh apply`.
-- **Neovim LSP or treesitter errors:** verify Neovim >= 0.11 and `tree-sitter-cli` >= 0.26.1, then run `:Mason`, `:LspInfo`, and `:checkhealth nvim-treesitter`.
-- **Markdown crashes Neovim with `CODESIGNING Invalid Page`:** stale parsers in `~/.local/share/nvim/site/parser` (even `markdown.so.disabled`) get loaded and killed by macOS; move them out and retry.
-- **Prompt looks plain after an update:** on macOS, run `brew bundle --file=Brewfile`, `./scripts/stow.sh apply`, and `exec bash --login` (on Ubuntu/`agentbox`, install or update the Linuxbrew tool subset from [Phase 5](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) instead of running the macOS `Brewfile`).
+### Stow reports conflicts
+
+1. Run `./scripts/stow.sh dry-run` and inspect the paths.
+   Apply backs up known Bash, Codex, Claude Code, Cursor and shared skill conflicts.
+   The wrapper checks some paths, including `~/.local/bin/bash`, only during apply.
+2. Check the exact file with a command like `readlink ~/.config/nvim/init.lua`.
+   Stow uses `--no-folding`, so ordinary parent directories are expected.
+3. For an unexpected conflict, rename only the path in the error with a `.backup.$(date +%Y%m%d%H%M%S)` suffix.
+   If it’s a symlink, move the link itself and leave its target in place.
+4. Retry `./scripts/stow.sh apply`.
+
+### Edits are missing from Git
+
+Run `readlink` on the edited file.
+If a managed link no longer points into this checkout, rerun `./scripts/stow.sh apply`.
+[Codex preferences](docs/agents.md#codex-primary-harness) stay local by design.
+
+### Neovim fails to load a language server or parser
+
+Check for Neovim 0.11+ and `tree-sitter-cli` 0.26.1+.
+Run `:Mason`, `:LspInfo` and `:checkhealth nvim-treesitter`.
+
+If opening Markdown crashes Neovim with `CODESIGNING Invalid Page`, move stale parsers out of `~/.local/share/nvim/site/parser` and retry.
+Even `markdown.so.disabled` can still load.
+
+### The prompt looks plain after an update
+
+On macOS, run `brew bundle --file=Brewfile`.
+On Ubuntu, update the [Linuxbrew tools](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server).
+Then run `./scripts/stow.sh apply` and `exec bash --login`.
