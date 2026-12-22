@@ -81,6 +81,7 @@ Use normal shell commands for validation, tests, package commands, and write-sid
 - In Codex, prefix Open Pstack's installed `watch-pr` path with `bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh"` to keep dependencies outside the plugin directory that Codex checks for hook trust.
 - Delegate, commit, push, open or merge a PR, or apply live configuration only with explicit user authorization. A playbook or an available tool does not authorize those actions.
 - When working on an existing pull request, the user gives standing authorization to commit and push the requested fixes or updates to that PR's head branch after verification, unless they say otherwise. Include all in-scope changes and leave unrelated local work out. This does not authorize merging, force-pushing, or deploying.
+- For `joinopto/opto2`, every implementation request authorizes and requires using the `pr` skill to commit, push, and open or update a PR against `master` after verification, unless the user says otherwise.
 - If an approved step conflicts with a guardrail, stop that step and report the conflict.
 
 ## Comments and Prose

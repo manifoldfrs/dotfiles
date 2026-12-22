@@ -1,13 +1,13 @@
 ---
 name: pr
-description: Open or update a pull request with a picture summary, before-and-after evidence, and a regressions note, including screenshots and GIFs of changed screens, then hand off to Open Pstack babysit and clean up local evidence from merged pull requests. Use when the user asks to open, make, push, or update a pull request, or when $pstack:poteto-mode files one.
+description: Open or update a pull request with review evidence and follow CI through readiness. Use when requested by the user, standing instructions, or another skill.
 ---
 
 # PR
 
 A reviewer should see what changed and that it works without checking out the branch.
 Follow the global agent rules and active Open Pstack principles.
-Commit and push only when the user asked for a pull request, and never force-push a shared branch.
+Require explicit or standing user authorization before committing and pushing. Never force-push a shared branch.
 
 ## 1. Scope the change
 
