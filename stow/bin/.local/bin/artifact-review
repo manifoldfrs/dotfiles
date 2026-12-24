@@ -10,6 +10,7 @@ const { parseArgs, promisify } = require("node:util");
 
 const usage = [
   "Usage: artifact-review [--no-open] [--notify-codex] [--] FILE.html",
+  "       artifact-review [--no-open] --stdin",
   "       artifact-review workspace",
   "       artifact-review clean",
   "       artifact-review acknowledge FILE",
@@ -171,18 +172,31 @@ async function main(args) {
 
   const { values, positionals } = parseArgs({
     args,
-    options: { "no-open": { type: "boolean" }, "notify-codex": { type: "boolean" } },
+    options: { stdin: { type: "boolean" }, "no-open": { type: "boolean" }, "notify-codex": { type: "boolean" } },
     allowPositionals: true,
   });
-  if (positionals.length !== 1) throw new Error(usage);
+  if (values.stdin ? positionals.length || values["notify-codex"] : positionals.length !== 1) throw new Error(usage);
   const thread = values["notify-codex"] ? process.env.CODEX_THREAD_ID : undefined;
   if (values["notify-codex"] && !thread) throw new Error("--notify-codex requires an originating Codex thread.");
 
-  const target = resolve(positionals[0]);
-  if (![".html", ".htm"].includes(extname(target).toLowerCase())) throw new Error("Provide an HTML file.");
-  const info = await stat(target);
-  if (!info.isFile() || info.size > maxFileBytes) throw new Error("Provide an HTML file of at most 8 MB.");
-  const artifact = await readFile(target);
+  const target = values.stdin ? null : resolve(positionals[0]);
+  let artifact;
+  if (values.stdin) {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of process.stdin) {
+      size += chunk.length;
+      if (size > maxFileBytes) throw new Error("Provide HTML of at most 8 MB.");
+      chunks.push(chunk);
+    }
+    if (!size) throw new Error("Provide HTML on stdin.");
+    artifact = Buffer.concat(chunks);
+  } else {
+    if (![".html", ".htm"].includes(extname(target).toLowerCase())) throw new Error("Provide an HTML file.");
+    const info = await stat(target);
+    if (!info.isFile() || info.size > maxFileBytes) throw new Error("Provide an HTML file of at most 8 MB.");
+    artifact = await readFile(target);
+  }
   if (artifact.length > maxFileBytes) throw new Error("Provide an HTML file of at most 8 MB.");
 
   const assets = resolve(dirname(await realpath(process.argv[1])), "../share/artifact-review");
@@ -193,7 +207,7 @@ async function main(args) {
     [root + "viewer.css", ["text/css; charset=utf-8", await readFile(resolve(assets, "viewer.css"))]],
     [root + "viewer.js", ["text/javascript; charset=utf-8", await readFile(resolve(assets, "viewer.js"))]],
     [root + "artifact", ["text/html; charset=utf-8", artifact, artifactPolicy]],
-    [root + "session", ["application/json", JSON.stringify({ name: basename(target) })]],
+    [root + "session", ["application/json", JSON.stringify({ name: target ? basename(target) : "review.html" })]],
   ]);
   let accepting = true;
   const server = createServer(async (request, response) => {

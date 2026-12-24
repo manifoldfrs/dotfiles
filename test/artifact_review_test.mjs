@@ -47,8 +47,22 @@ test("the review returns one decision tied to the HTML snapshot it served", { ti
   });
 });
 
-async function startReview(t, args, env = process.env) {
-  const child = spawn(process.execPath, [executable, ...args], { env, stdio: ["ignore", "pipe", "pipe"] });
+test("OpenCode can review HTML without a file or Codex notifications", async (t) => {
+  const html = "<h1>Review</h1>";
+  const { review, finish, result } = await startReview(t, ["--no-open", "--stdin"], process.env, html);
+  assert.equal(await (await fetch(new URL("artifact", review))).text(), html);
+  assert.equal(await finish(review.origin, { decision: "dismissed" }), 200);
+  assert.deepEqual(await result(), {
+    target: null,
+    revision: createHash("sha256").update(html).digest("hex"),
+    decision: "dismissed",
+    annotations: [],
+  });
+});
+
+async function startReview(t, args, env = process.env, stdin) {
+  const child = spawn(process.execPath, [executable, ...args], { env, stdio: ["pipe", "pipe", "pipe"] });
+  child.stdin.end(stdin);
   const closed = once(child, "close");
   let output = "";
   child.stdout.setEncoding("utf8").on("data", (chunk) => { output += chunk; });

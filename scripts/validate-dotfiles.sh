@@ -8,6 +8,9 @@ STOW_PACKAGES=("$@")
 
 if [[ ${#STOW_PACKAGES[@]} -eq 0 ]]; then
     STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex opencode cursor grok)
+elif [[ " ${STOW_PACKAGES[*]} " != *" bash "* ]]; then
+    # The isolated startup check sources .bash_profile even for a single-package preview.
+    STOW_PACKAGES+=(bash)
 fi
 
 if ! command -v stow &>/dev/null; then

@@ -43,7 +43,7 @@ Interactive sessions start in `Build auto` and automatically approve ordinary pe
 Explicit denials, required confirmations, shared guardrails and macOS privacy prompts still apply.
 For noninteractive runs, pass `opencode run --auto` to enable auto-approval for that run.
 For a single Persistent run, use `opencode run -m 'openai/gpt-6.3-astra#persistent' 'your task'`.
-Run `opencode plugin list` to check for `dotfiles.guardrails`.
+Run `opencode plugin list` to check for `dotfiles.guardrails` and `dotfiles.workflow`.
 
 OpenCode discovers global and project `.agents/skills` and also reads `~/.codex/skills`.
 Run `./scripts/link_opencode_skills.sh` after installing or updating trusted Codex plugins to link their local skill directories.
@@ -52,6 +52,28 @@ Use skill names such as `poteto-mode` without the Codex plugin prefix.
 Skill files provide instructions only.
 For ChatGPT connectors, Codex-specific hooks or native tools that OpenCode lacks, open Codex in the same directory and provide the task context.
 Session histories and OAuth grants are separate.
+
+### OpenCode workflow
+
+Install the `bin` Stow package for HTML reviews, Bun for Pstack, and Plannotator for plan reviews.
+Start a fresh OpenCode terminal after linking the [workflow plugin](../scripts/opencode/).
+The terminal client uses the current Rex pane to name generic sessions from their OpenCode titles.
+It leaves custom labels alone.
+
+The server adds Pstack instructions to top-level sessions.
+After explicit delegation approval, inherited roles use OpenCode subagents and external roles follow the [Codex model assignments](../stow/codex/.codex/pstack-models.md).
+The [launcher](../stow/opencode/.config/opencode/bin/pstack) registers OpenCode in the installed runner process without editing the Codex plugin cache.
+Use `~/.config/opencode/bin/pstack --check` with the usual runner arguments except `--parent` to validate a route without starting a worker.
+Recheck after Pstack upgrades because the launcher uses the internal runner API.
+
+For OpenAI sessions, the server includes up to six topic titles and line numbers from the native Codex memory index for the exact Git root.
+The agent can read the relevant sections on demand.
+Both harnesses can use explicitly shared notes under `~/.agents/memory<absolute Git root>/notes.md`.
+Native memory writes and automatic consolidation stay in Codex.
+The index filter controls automatic context, not filesystem permissions.
+
+OpenCode child shells get the same non-secret Git editor, Claude and MCP defaults as the Mac Codex configuration.
+`scripts/harness_sync.sh` takes the OpenCode Jev version from the Codex template.
 
 ## Codex (GPT backup)
 
@@ -432,7 +454,11 @@ bash test/agent_guardrails_test.sh "$PWD"
 
 ## Planning and review (Plannotator)
 
-Plans are project Markdown files and are implemented only after explicit approval.
+Implementation requires explicit approval.
+
+- **OpenCode:** Plan mode writes the completed plan to `~/.opencode/plan/<session-id>.md`.
+  The workflow opens Plannotator at idle after a successful plan edit and returns the decision to that session.
+  Drafts outside that path and Build sessions do not trigger review.
 
 - **Codex:** Plannotator reviews plans through the `Stop` hook in `stow/codex/.codex/hooks.json`.
   Keep the Plannotator marketplace plugin disabled in Codex because its Claude Code hook manifest uses the unsupported `modules` field.
@@ -440,6 +466,10 @@ Plans are project Markdown files and are implemented only after explicit approva
 - **Rex:** run `plannotator-tui` directly.
 
 ## HTML artifact reviews
+
+In OpenCode, ask for `artifact-review` and pipe generated HTML to `artifact-review --stdin` or pass an existing HTML file.
+The foreground job returns JSON to the originating session and discards the in-memory copy when it closes.
+Use `--no-open` for remote review.
 
 Ask Codex to use `$artifact-review` for an HTML plan, side-by-side design comparison, PR or architecture walkthrough, or document.
 The skill writes a standalone HTML file and launches the viewer from the Codex thread that will read your comments.

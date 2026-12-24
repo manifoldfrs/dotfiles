@@ -52,6 +52,7 @@ printf '\n// changed in shared Jev\n' >> "$test_dir/mcp/shared/jev.ts"
 bash "$sync" >/dev/null
 jq -e '.mcp.servers | (has("superlogical") | not) and .docs.headers["x-team"] == "dotfiles" and .excalidraw.type == "local" and .Ref.headers["x-ref-api-key"] == "{env:REF_API_KEY}"' "$test_dir/stow/opencode/.config/opencode/opencode.json" >/dev/null || fail "OpenCode shared server sync failed"
 grep -Eq '^\[mcp_servers\.superlogical(\.|\])' "$codex" && fail "Codex kept a removed shared server"
+jq -e --argjson args "${jev_args#args = }" '.mcp.servers.jev.command == (["npx"] + $args)' "$test_dir/stow/opencode/.config/opencode/opencode.json" >/dev/null || fail "OpenCode lost the Codex Jev pin"
 grep -A1 -F '[mcp_servers.jev.tools.fixture]' "$codex" | grep -qx 'approval_mode = "approve"' || fail "Codex lost a tool approval"
 grep -q '^\[mcp_servers.docs.http_headers\]' "$codex" || fail "Codex is missing a literal header table"
 awk '/^\[/{section=$0} section=="[mcp_servers.docs]" && $0=="omit_tools_from = [\"deferred\"]" {found=1} END {exit !found}' "$codex" \

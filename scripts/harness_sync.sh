@@ -99,7 +99,9 @@ apply() {
 }
 
 render_opencode() {
-    jq --slurpfile shared "$SHARED_MCP" '
+    local jev_args
+    jev_args=$(awk '/^\[/{section=$0} section=="[mcp_servers.jev]" && /^args = / {sub(/^args = /,""); print}' "$CODEX_CONFIG")
+    jq --argjson jev_args "$jev_args" --slurpfile shared "$SHARED_MCP" '
         def variables: with_entries(.value |= sub("^\\$\\{(?<key>\\w+)\\}$"; "{env:\(.key)}"));
         .mcp.servers = ({excalidraw: .mcp.servers.excalidraw} + ($shared[0].mcpServers | with_entries(
             .value |= (
@@ -114,6 +116,7 @@ render_opencode() {
                 + (if .enabled == false then {enabled: false} else {} end)
             )
         )))
+        | if .mcp.servers.jev then .mcp.servers.jev.command[1:] = $jev_args else . end
     ' "$OPENCODE_CONFIG"
 }
 

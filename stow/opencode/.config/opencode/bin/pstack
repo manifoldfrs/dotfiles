@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+
+SKILL="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills/codex/poteto-mode"
+if [[ ! -d "$SKILL/scripts/runner" ]]; then
+    echo "Link the installed Pstack skills with scripts/link_opencode_skills.sh first." >&2
+    exit 1
+fi
+SCRIPTS=$(cd "$SKILL/scripts" && pwd -P)
+if [[ ${1:-} == watch-pr ]]; then
+    shift
+    exec bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh" "$SCRIPTS/watch-pr/watch-pr" "$@"
+fi
+
+unset BUN_OPTIONS NODE_OPTIONS
+export PSTACK_RUNNER_DIR="$SCRIPTS/runner"
+exec bun --no-env-file --config=/dev/null -e '
+    const dir = process.env.PSTACK_RUNNER_DIR
+    const { PARENTS } = await import(dir + "/types.ts")
+    PARENTS.opencode ??= {
+        harness: "OpenCode",
+        native: "subagent",
+        explicitLaneRoute: "native",
+        identity: ["OPENCODE_SESSION_ID", "OPENCODE_SERVER_PASSWORD", "OPENCODE_SERVER_USERNAME"],
+    }
+    const { main, parseArgs } = await import(dir + "/cli.ts")
+    const args = process.argv.slice(1)
+    if (args.some(arg => arg === "--parent" || arg.startsWith("--parent="))) {
+        throw new Error("This launcher supplies --parent opencode")
+    }
+    const check = args[0] === "--check"
+    if (check) args.shift()
+    args.unshift("--parent", "opencode")
+    if (check) {
+        const { parent, adapter, model, effort, access } = parseArgs(args)
+        console.log(JSON.stringify({ parent, provider: adapter.id, model, effort, access }))
+    } else {
+        process.exitCode = await main(args)
+    }
+' -- "$@"

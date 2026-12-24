@@ -1,0 +1,88 @@
+import assert from "node:assert/strict"
+import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { test } from "node:test"
+import server from "../stow/opencode/.config/opencode/plugins/workflow/server.js"
+import tui from "../stow/opencode/.config/opencode/plugins/workflow/tui.js"
+
+test("OpenCode scopes memory, plan reviews and Rex labels to their originating project and session", async t => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "workflow-")))
+  const original = { ...process.env }
+  Object.assign(process.env, { HOME: home, PATH: home + ":" + original.PATH, REX_BLOCK: "pane" })
+  t.after(() => {
+    if (!original.REX_BLOCK) delete process.env.REX_BLOCK
+    Object.assign(process.env, original)
+    rmSync(home, { recursive: true, force: true })
+  })
+  const directory = join(home, "demo")
+  execFileSync("git", ["init", "-q", directory])
+  mkdirSync(join(home, ".codex/memories"), { recursive: true })
+  writeFileSync(join(home, ".codex/memories/MEMORY.md"), [
+    "# Task Group: unrelated", "applies_to: cwd=" + directory + "2; reuse_rule=x",
+    "# Task Group: previous work", "applies_to: cwd=" + directory + "; reuse_rule=x", "private body",
+  ].join("\n"))
+  const hooks = {}
+  const hook = (name, callback) => { hooks[name] = callback }
+  const results = []
+  const get = ({ sessionID }) => sessionID === "child" ? { parentID: "root" } : {}
+  await server.setup({
+    location: { directory }, shell: { hook }, tool: { hook },
+    session: { hook, get, synthetic: data => results.push(data) },
+  })
+  const env = { OTHER: "keep" }
+  hooks["create.before"]({ env })
+  const settings = JSON.parse(readFileSync("stow/claude/.claude/settings.json"))
+  const { CLAUDE_CODE_PLUGIN_DIRS, ...shared } = settings.env
+  assert.deepEqual(env, { OTHER: "keep", ...shared })
+  const event = { agent: "plan", sessionID: "root", background: [], model: { providerID: "openai" }, system: [] }
+  await hooks.context(event)
+  assert.match(event.system[0].text, /previous work/)
+  assert.doesNotMatch(event.system[0].text, /unrelated|private body/)
+  const other = { ...event, model: { providerID: "other" }, system: [] }
+  await hooks.context(other)
+  assert.doesNotMatch(other.system[0].text, /previous work/)
+  const child = { ...event, sessionID: "child", system: [] }
+  await hooks.context(child)
+  assert.deepEqual(child.system, [])
+
+  const plan = join(home, ".opencode/plan/root.md")
+  mkdirSync(join(home, ".opencode/plan"), { recursive: true })
+  writeFileSync(join(home, "plannotator"), '#!/bin/sh\n[ "$3 $4" = "--gate --json" ] || exit 2\necho \'{"approved":true}\'\n', { mode: 0o700 })
+  const write = { ...event, tool: "write", input: { path: plan }, status: "completed" }
+  hooks["execute.after"]({ ...write, status: "error" })
+  hooks["execute.after"]({ ...write, agent: "build" })
+  hooks["execute.after"]({ ...write, input: { path: plan + ".bak" } })
+  await hooks["experimental.idle"](event)
+  assert.equal(results.length, 0)
+  writeFileSync(plan, "plan")
+  hooks["execute.after"]({ ...write, tool: "patch", input: { patchText: "*** Add File: " + plan } })
+  await hooks["experimental.idle"](child)
+  await hooks["experimental.idle"](event)
+  await hooks["experimental.idle"](event)
+  assert.equal(results.length, 1)
+  assert.equal(results[0].sessionID, "root")
+  assert.match(results[0].text, /"approved":true/)
+  const link = join(home, ".opencode/plan/link.md")
+  symlinkSync(plan, link)
+  hooks["execute.after"]({ ...write, sessionID: "link", input: { path: link } })
+  await hooks["experimental.idle"]({ sessionID: "link" })
+  assert.match(results[1].text, /failed/)
+
+  writeFileSync(join(home, "rex"), `#!/bin/sh
+if [ "$2" = inspect ]; then
+  echo '{"label":"session-1"}'
+else
+  echo "$@" >> "$HOME/renamed"
+fi
+`, { mode: 0o700 })
+  tui.setup({
+    data: { on: hook, session: { root: () => "root" } },
+    ui: { router: { current: () => ({ type: "session", sessionID: "root" }) } },
+  })
+  for (const sessionID of ["child", "root"]) {
+    await hooks["session.renamed"]({ data: { sessionID, title: "Fix login redirect" } })
+  }
+  assert.equal(readFileSync(join(home, "renamed"), "utf8"), "session rename pane fix-login-redirect\n")
+})

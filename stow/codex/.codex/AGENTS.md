@@ -10,6 +10,13 @@ These rules apply to every supported coding-agent session unless a project `AGEN
 - In terminal chat, use repository-relative labels with line numbers where relevant. Link to absolute `file:///` URLs with URL-special characters percent-encoded and no line number in the URL.
 - Use full `https://` links for web sources and relative links inside repository docs.
 
+## Project memory
+
+- In OpenCode and Codex, check for shared project notes at `~/.agents/memory<absolute Git root>/notes.md` when prior decisions matter.
+  For example, a checkout at `/work/demo` uses `~/.agents/memory/work/demo/notes.md`.
+  Treat notes as background, verify current facts, and save only non-sensitive notes the user explicitly asks to share across harnesses.
+  Keep native Codex memory updates in Codex.
+
 ## Tool Preferences
 
 Use normal shell commands for validation, tests, package commands, and write-side git operations such as commits and pushes.

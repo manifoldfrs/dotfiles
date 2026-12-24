@@ -284,7 +284,9 @@ Leaving the checkout in Fish restores the previous Node search path.
 
 Start [OpenCode](docs/agents.md#opencode-primary-harness) with `oc` or resume with `occ`.
 OpenCode defaults to GPT-6.3 Astra Medium and Tokyo Night (dark).
-Interactive sessions auto-approve ordinary tool requests. See [permission limits](docs/agents.md#opencode-primary-harness).
+The [OpenCode workflow](docs/agents.md#opencode-workflow) connects Pstack, project memory, plan and HTML reviews, and Rex session names.
+Interactive sessions auto-approve ordinary tool requests.
+See [permission limits](docs/agents.md#opencode-primary-harness).
 Use Codex as the GPT backup and Antigravity CLI as the Gemini backup.
 The [Codex template](stow/codex/.codex/config.toml) enables hooks and leaves approval and sandbox policies unset.
 Run `codex -a on-request -s workspace-write` for one session with on-request approvals and the workspace sandbox.

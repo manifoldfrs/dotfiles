@@ -47,7 +47,7 @@
         "command": [
           "npx",
           "-y",
-          "@jkudish/jev-mcp"
+          "@jkudish/jev-mcp@0.15.0"
         ],
         "environment": {
           "TYPESAFE_API_KEY": "{env:TYPESAFE_API_KEY}"
