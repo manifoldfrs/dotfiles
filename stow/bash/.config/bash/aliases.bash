@@ -9,6 +9,8 @@ alias pbp='pbpaste'
 alias pn='pnpm'
 alias vimdiff='nvim -d'
 alias wr='wrangler'
+alias oc='opencode'
+alias occ='opencode --continue'
 alias cc='claude'
 alias ccc='claude --continue'
 

@@ -10,6 +10,7 @@ Twelve tools built on TypeSafe's Jev. They return typed judgments and probabilit
 Global agent rules own when judgments are required.
 This skill owns tool selection, result interpretation, and failure handling.
 In Codex, call the configured Jev MCP server through native Code Mode and use the tool declarations for names and arguments.
+In OpenCode, use the Jev MCP tools in the current tool list, directly or through Code Mode.
 Use deterministic search, parsing, arithmetic, and tests for exact facts, and reuse judgments whose evidence and scope have not changed.
 
 ## Choose the tool

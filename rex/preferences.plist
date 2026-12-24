@@ -9,7 +9,7 @@
 	<key>Workspace.animationStyle</key>
 	<string>snappy</string>
 	<key>Workspace.appIcon</key>
-	<string>dark</string>
+	<string>shell</string>
 	<key>Workspace.appIconVisibility</key>
 	<string>dockOnly</string>
 	<key>Workspace.appearance</key>

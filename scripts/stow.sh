@@ -8,7 +8,7 @@ set -e
 
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 STOW_DIR="$DOTFILES_DIR/stow"
-STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex cursor grok)
+STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex opencode cursor grok)
 STOW_FLAGS=(--no-folding -v -t "$HOME" -d "$STOW_DIR")
 OS_NAME="$(uname -s)"
 BASH_LINK="$HOME/.local/bin/bash"

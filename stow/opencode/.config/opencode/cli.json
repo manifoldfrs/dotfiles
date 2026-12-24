@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "tokyonight",
+    "mode": "dark"
+  },
+  "session": {
+    "sidebar": "auto",
+    "verbosity": "low",
+    "permissions": "autoaccept"
+  },
+  "mini": {
+    "footer": "show"
+  }
+}

@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Council
 
-From Codex, run all three reviewers through their own command-line tools.
+From OpenCode or Codex, run all three reviewers through their own command-line tools.
 The parent coordinates all three independent reviews of the same change, design, or plan.
 Only the parent decides what to change, and only within the user's authorization.
 
@@ -33,7 +33,7 @@ Tell each member to answer from the supplied material without calling tools, edi
 Ask for an explicit approval verdict, plus evidence and the smallest suggested fix for each finding.
 For code reviews or when the user supplies a target, also ask for a score out of 10.
 
-From Codex, launch these three commands in parallel as separate jobs, with a timeout for each.
+From OpenCode or Codex, launch these three commands in parallel as separate jobs, with a timeout for each.
 Run them from the same disposable directory outside the repository and put the self-contained brief in `brief.txt` there.
 Use the existing Claude Code, Codex, and Antigravity sign-ins.
 Check the exact Neon model with `agy models` before launching it.

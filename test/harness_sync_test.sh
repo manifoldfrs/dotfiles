@@ -16,7 +16,7 @@ copy() {
     cp "$repo_dir/$1" "$test_dir/$1"
 }
 
-for file in scripts/harness_sync.sh mcp/shared/servers.json stow/codex/.codex/config.toml \
+for file in scripts/harness_sync.sh mcp/shared/servers.json stow/opencode/.config/opencode/opencode.json stow/codex/.codex/config.toml \
     mcp/shared/jev.ts stow/claude/.claude/mods/jev-checks/hooks/jev-shared.ts; do
     copy "$file"
 done
@@ -50,6 +50,7 @@ jq 'del(.mcpServers.superlogical) | .mcpServers.jev.args = ["-y", "@jkudish/jev-
 mv "$shared_mcp.new" "$shared_mcp"
 printf '\n// changed in shared Jev\n' >> "$test_dir/mcp/shared/jev.ts"
 bash "$sync" >/dev/null
+jq -e '.mcp.servers | (has("superlogical") | not) and .docs.headers["x-team"] == "dotfiles" and .excalidraw.type == "local" and .Ref.headers["x-ref-api-key"] == "{env:REF_API_KEY}"' "$test_dir/stow/opencode/.config/opencode/opencode.json" >/dev/null || fail "OpenCode shared server sync failed"
 grep -Eq '^\[mcp_servers\.superlogical(\.|\])' "$codex" && fail "Codex kept a removed shared server"
 grep -A1 -F '[mcp_servers.jev.tools.fixture]' "$codex" | grep -qx 'approval_mode = "approve"' || fail "Codex lost a tool approval"
 grep -q '^\[mcp_servers.docs.http_headers\]' "$codex" || fail "Codex is missing a literal header table"
@@ -95,7 +96,17 @@ jq '.mcpServers.docs.headers = {Authorization: "Bearer ${DOCS_TOKEN}"}' "$shared
 mv "$shared_mcp.new" "$shared_mcp"
 bash "$sync" >/dev/null 2>&1 && fail "the sync accepted a header Codex cannot express"
 
+home="$test_dir/home"
+skills="$home/.codex/plugins/cache/open-pstack/pstack/1.0/skills"
+mkdir -p "$skills/bro" "$skills/poteto-mode" "$home/.agents/skills/bro"
+touch "$skills/bro/SKILL.md" "$skills/poteto-mode/SKILL.md" "$home/.agents/skills/bro/SKILL.md"
+for run in 1 2; do
+    HOME="$home" CODEX_HOME="$home/.codex" XDG_CONFIG_HOME="$home/.config" bash "$repo_dir/scripts/link_opencode_skills.sh"
+done
+links="$home/.config/opencode/skills/codex"
+[[ ! -e "$links/bro" && "$links/poteto-mode" -ef "$skills/poteto-mode" ]] || fail "OpenCode plugin links shadow shared skills or miss Pstack"
+
 if [ "$failures" -gt 0 ]; then
     exit 1
 fi
-echo "PASS: harness sync generates Codex and Claude files from shared sources and keeps Codex-owned servers"
+echo "PASS: harness sync generates OpenCode, Codex and Claude files from shared sources and keeps Codex-owned servers"

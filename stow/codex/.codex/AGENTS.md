@@ -32,7 +32,7 @@ Use normal shell commands for validation, tests, package commands, and write-sid
 
 ### Browser Automation
 
-- Use `agent-browser` for browser work, including `modern-web-guidance` checks. Use an isolated browser profile and never attach to the user's personal browser profile.
+- Use the user’s existing signed-in Google Chrome session for browser work via `cua-driver` on macOS. Open a tab in that session when needed. Do not launch a separate browser session or profile unless the user explicitly asks for one. If the session is unavailable, report that instead of opening another profile.
 - Use `cua-driver` for native apps and desktop automation.
 
 ### Throwaway Artifacts
@@ -54,6 +54,7 @@ Use normal shell commands for validation, tests, package commands, and write-sid
 - When choosing, ranking, or labeling items by meaning, use `jev_find`, `jev_rerank`, or `jev_classify` instead of judging by eye; use rg when an exact pattern decides it.
 - In Codex Code Mode, use `jev_noul` for yes/no judgments and `jev_classify` for choosing among labels.
 - Reuse completed judgments while their evidence, questions, and scope remain unchanged; rerun when those inputs change.
+- In OpenCode, use the configured Jev MCP tools directly or through OpenCode Code Mode. Screen web results before relying on them. Never assume a Codex plugin tool exists in OpenCode.
 - In Codex, fetch records and batch their judgments in one Code Mode call.
   Return only the verdicts and any records needed for the task.
 - In Claude Code, use `mcp__jev-checks__run` to judge MCP records in batches.
@@ -76,8 +77,10 @@ Use normal shell commands for validation, tests, package commands, and write-sid
 - If a step fails or needs approval, keep working on any independent steps and try an authorized alternative where one exists.
   Ask when missing information or approval materially affects what you can safely do.
   When the user flags an in-scope mistake, fix it and rerun the check that covers the correction, unless they asked only for an explanation.
-- Use Codex as the primary harness. When authorized to delegate from Codex, use the requested model's native harness. Report failures without substituting another harness or model.
+- Use OpenCode as the primary harness. Use Codex as the GPT backup and Antigravity CLI as the Gemini backup. When authorized to delegate, honor explicit harness and model requests. Report failures without substituting another harness or model.
   Use Claude Code for Opus and Fable, and Antigravity CLI for Gemini Neon.
+- In OpenCode, load `poteto-mode` for non-trivial engineering work when installed. Resolve Pstack skill references by their unprefixed names.
+  Check actual tool availability before following Codex-specific instructions. Report any missing connector or native tool.
 - In Codex, prefix Open Pstack's installed `watch-pr` path with `bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh"` to keep dependencies outside the plugin directory that Codex checks for hook trust.
 - Delegate, commit, push, open or merge a PR, or apply live configuration only with explicit user authorization. A playbook or an available tool does not authorize those actions.
 - When working on an existing pull request, the user gives standing authorization to commit and push the requested fixes or updates to that PR's head branch after verification, unless they say otherwise. Include all in-scope changes and leave unrelated local work out. This does not authorize merging, force-pushing, or deploying.

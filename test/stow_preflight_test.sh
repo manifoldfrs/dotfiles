@@ -107,8 +107,8 @@ apply_into "$fresh_home" || fail_with_log 'apply with a minimal PATH failed'
 council="$repo_dir/stow/codex/skills/council/SKILL.md"
 [[ $fresh_home/.codex/skills/council/SKILL.md -ef $council ]] \
     || fail_with_log 'Codex did not link to the Council source'
-[[ ! -e $fresh_home/.pi && ! -e $fresh_home/.config/opencode ]] \
-    || fail_with_log 'default apply configured a retired harness'
+[[ ! -e $fresh_home/.pi && -f $fresh_home/.config/opencode/opencode.json ]] \
+    || fail_with_log 'default apply must install OpenCode and leave Pi retired'
 assert_bash5_link "$fresh_home"
 first_target=$(readlink "$fresh_home/.local/bin/bash")
 apply_into "$fresh_home" || fail_with_log 'repeat apply failed'

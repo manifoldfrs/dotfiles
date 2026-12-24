@@ -1,6 +1,7 @@
 # AI Agent Harnesses
 
-Codex is the primary harness, with Claude Code for Opus and Fable and Antigravity CLI for Gemini Neon.
+Start with [OpenCode](#opencode-primary-harness).
+Use Codex as the GPT backup, Antigravity CLI as the Gemini backup and Claude Code for Opus and Fable.
 
 | Task | Where to start |
 | --- | --- |
@@ -17,14 +18,42 @@ See the [glossary](../GLOSSARY.md) for terms used throughout this guide.
 
 | Harness | Role | Tracked package | Notes |
 | --- | --- | --- | --- |
-| **Codex** | Primary harness | `stow/codex/` | Owns the canonical global `AGENTS.md`, shared skills, and guardrail hook scripts. |
+| **OpenCode** | Primary harness | `stow/opencode/` | Shares rules, skills and hooks with Codex. |
+| **Codex** | GPT backup | `stow/codex/` | Owns the canonical global `AGENTS.md`, shared skills, and guardrail hook scripts. |
 | **Claude Code** | Native Anthropic route | `stow/claude/` | Runs Opus in Council. Use `claude --model fable` when you want Fable. |
-| **Antigravity CLI** | Native Gemini route | `stow/antigravity/` | Use `gemini-4-neon-high` for Neon. Interactive `agy` passes `--dangerously-skip-permissions`; `~/.gemini/antigravity-cli/settings.json` stays machine-local. |
+| **Antigravity CLI** | Gemini backup | `stow/antigravity/` | Use `gemini-4-neon-high` for Neon. Interactive `agy` passes `--dangerously-skip-permissions`; `~/.gemini/antigravity-cli/settings.json` stays machine-local. |
 | **Grok Build** | Native xAI route | `stow/grok/` | Reads the shared agent rules and Pstack model roles. Uses the shared guardrail scripts through Grok hooks. |
 
-The retired Pi and OpenCode configurations are preserved under [`old/stow/`](../old/stow/).
+Pi and the previous OpenCode configuration are preserved under [`old/stow/`](../old/stow/).
 
-## Codex (primary harness)
+## OpenCode (primary harness)
+
+Use OpenCode 2.x (tested with 2.6.7).
+On a new machine, install the Codex and OpenCode Stow packages together so the shared hooks are present.
+Use `./scripts/stow.sh profile-plan codex opencode` to preview and `./scripts/stow.sh profile-apply codex opencode` to link them.
+Run `opencode auth login openai` and select ChatGPT for subscription access.
+Check [MCP setup](../mcp/README.md#opencode) separately.
+
+Start with `oc` (`opencode`) or resume with `occ` (`opencode --continue`) in a new shell.
+The default is GPT-6.3 Astra Medium.
+The [CLI settings](../stow/opencode/.config/opencode/cli.json) select Tokyo Night in dark mode and show the usage footer in Mini.
+The full interface uses a compact transcript and shows the sidebar when space allows.
+Use `Ctrl-T` to cycle reasoning levels.
+Interactive sessions start in `Build auto` and automatically approve ordinary permission requests, including file access and shell commands.
+Explicit denials, required confirmations, shared guardrails and macOS privacy prompts still apply.
+For noninteractive runs, pass `opencode run --auto` to enable auto-approval for that run.
+For a single Persistent run, use `opencode run -m 'openai/gpt-6.3-astra#persistent' 'your task'`.
+Run `opencode plugin list` to check for `dotfiles.guardrails`.
+
+OpenCode discovers global and project `.agents/skills` and also reads `~/.codex/skills`.
+Run `./scripts/link_opencode_skills.sh` after installing or updating trusted Codex plugins to link their local skill directories.
+It skips ambiguous versions and leaves the plugin cache in place.
+Use skill names such as `poteto-mode` without the Codex plugin prefix.
+Skill files provide instructions only.
+For ChatGPT connectors, Codex-specific hooks or native tools that OpenCode lacks, open Codex in the same directory and provide the task context.
+Session histories and OAuth grants are separate.
+
+## Codex (GPT backup)
 
 The tracked template (`stow/codex/.codex/config.toml`) defaults to GPT-6.2 Sol at medium reasoning.
 On macOS and Linux, `scripts/stow.sh apply` seeds a missing `~/.codex/config.toml` from the template, preserves existing local configs, and converts legacy Stow links to local copies.
@@ -225,14 +254,14 @@ Codex's Code Mode, app connectors, and review lifecycle hooks are specific to th
 ### Global rules
 
 Codex owns the canonical global rules at `stow/codex/.codex/AGENTS.md`.
-The Claude Code and Grok Build Stow packages link to that file.
+The OpenCode, Claude Code and Grok Build Stow packages link to that file.
 The Antigravity CLI Stow package exposes the same file through the `global-rules` plugin at `stow/antigravity/.gemini/config/plugins/global-rules/`.
 Reload or restart active sessions after editing them.
 
 ### Shared skill catalog
 
 Shared skills live in `stow/codex/skills/shared/`.
-`scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by Codex), `~/.claude/skills/` (read by Claude Code), and `~/.gemini/config/skills/` (read by Antigravity CLI).
+`scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by OpenCode and Codex), `~/.claude/skills/` (read by Claude Code), and `~/.gemini/config/skills/` (read by Antigravity CLI).
 Stow apply repairs old shared skill links that still point to the retired Pi package.
 
 Use `$bro` to simplify the previous reply in the current chat.
@@ -342,6 +371,7 @@ Check the [shared skill catalog](skills.md) for the current list.
 
 ### Jev judgments
 
+- **OpenCode** uses the shared Jev skill and the Jev MCP server.
 - **Codex:** uses the shared `jev` skill and a Codex-owned, pinned Jev MCP registration in Code Mode.
   Fetch and screen external text in the same Code Mode call before returning it to the model.
 
@@ -353,7 +383,7 @@ Check the [shared skill catalog](skills.md) for the current list.
 
 ### X search
 
-Codex, Claude Code, and Antigravity CLI use the [official read-only X MCP](../mcp/README.md#configured-servers) for public post search.
+OpenCode, Codex, Claude Code, and Antigravity CLI use the [official read-only X MCP](../mcp/README.md#configured-servers) for public post search.
 Codex loads `X_API_AUTHORIZATION` through its header helper, so you can run `codex` directly from Fish.
 Claude Code reads the variable from its launch environment.
 Antigravity reads the header from its [machine-local MCP config](../mcp/README.md#antigravity-cli).
@@ -361,7 +391,7 @@ See [X search in Codex](../mcp/README.md#x-search-in-codex) for the launch comma
 
 ### Browser and desktop automation
 
-- **`agent-browser`:** used for browser work in an isolated profile (even when a site requires sign-in); agents never attach to your personal browser profile.
+- **`agent-browser`** is for explicitly requested isolated sessions. Use the existing signed-in Google Chrome session through `cua-driver` on macOS by default.
   Installed via `npm-global-packages.txt`, or manually with `npm install -g agent-browser` (and `agent-browser install` if Chrome is unavailable).
   The shared `agent-browser` skill loads the CLI's version-matched core guide, and `modern-web-guidance` comes from [agent-browser v0.43.0](https://github.com/vercel-labs/agent-browser/tree/1cc19526f3641c8543d55aa6700e7c55b37ac356) (Apache-2.0).
 - **`cua-driver`:** used for native macOS apps and desktop automation (installed via `Brewfile`).
@@ -390,9 +420,9 @@ On first run on either macOS or Linux (`agentbox`), verify `hooks = true` under 
 
 - **Claude Code** links to those scripts from its hooks directory.
 - **Grok Build** runs those scripts through its own shell and file edit hooks.
+- **OpenCode** runs the same checks before shell commands, file edits, writes and patches through `plugins/guardrails.js`.
 - **Antigravity CLI** links to those scripts through `stow/antigravity/.gemini/config/hooks.json` and the `agy-pretool-guardrail.sh` adapter, which translates Antigravity's `PreToolUse` JSON contract and fails closed on errors.
   Interactive `agy` sessions in Bash and Fish pass `--dangerously-skip-permissions` automatically unless you invoke a subcommand (like `agy models`) or pass `--mode` or `--sandbox`.
-- **Rails rules:** schema and lockfile edits are blocked, destructive `db:` tasks require `RAILS_ENV=test`, and production Rails commands are blocked.
 
 Test the shell rules with:
 

@@ -2,7 +2,7 @@
 
 Run the commands in this guide from the repository root.
 
-- For a new machine, [set your API keys](#api-keys), then follow the steps for [Codex](#codex), [Claude Code](#claude-code) or [Antigravity CLI](#antigravity-cli).
+- For a new machine, [set your API keys](#api-keys), then follow the steps for [OpenCode](#opencode), [Codex](#codex), [Claude Code](#claude-code) or [Antigravity CLI](#antigravity-cli).
 - To check which tools are available, see [configured servers](#configured-servers), [X search](#x-search-in-codex) and [Excalidraw](#excalidraw-in-codex).
 
 ## Source of truth and sync
@@ -12,16 +12,25 @@ For Codex’s own Jev and Excalidraw entries, edit the [Codex template](../stow/
 
 After changing shared servers, update each harness.
 
-1. Run `./scripts/harness_sync.sh` to regenerate the shared blocks in the Codex template.
+1. Run `./scripts/harness_sync.sh` to regenerate the shared blocks in OpenCode and the Codex template.
    The isolated preflight checks that these blocks match the shared definitions.
 2. Copy the desired changes into any existing `~/.codex/config.toml` and restart Codex.
 3. Run `./mcp_setup.sh install-claude` to import shared servers, then restart Claude Code.
 
 | Harness | Config file | How it stays in sync |
 | --- | --- | --- |
+| **OpenCode** | `~/.config/opencode/opencode.json` | Stow links the tracked config. Sync preserves the local Excalidraw definition. |
 | **Codex** | Machine-local `~/.codex/config.toml` | First setup copies the tracked template. Apply desired MCP changes to existing local files explicitly. |
 | **Claude Code** | `~/.claude.json` | Machine-local registrations imported by `./mcp_setup.sh install-claude` |
 | **Antigravity CLI** | `~/.gemini/config/mcp_config.json` | Machine-local registrations managed by `agy mcp` |
+
+## OpenCode
+
+Start OpenCode from a login shell with `REF_API_KEY`, `EXA_API_KEY`, `X_API_AUTHORIZATION` and `TYPESAFE_API_KEY` exported.
+Keep their values in the machine-local shell configuration.
+After changing the environment, run `opencode service restart` from that shell.
+Run `opencode mcp auth superlogical` for Rex community access and `opencode mcp list` to check connections.
+OpenCode reads environment placeholders from the linked file, so never put credentials in that file.
 
 ## Configured servers
 

@@ -39,6 +39,8 @@ for name in agy claude rexbox
 end
 
 abbr --add pn pnpm
+abbr --add oc opencode
+abbr --add occ opencode --continue
 abbr --add cc claude
 abbr --add ccc claude --continue
 

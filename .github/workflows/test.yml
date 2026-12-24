@@ -29,7 +29,7 @@ jobs:
       - name: Verify Bash Stow layout
         run: |
           tmp_home="$(mktemp -d)"
-          stow --no-folding -R -t "$tmp_home" -d stow bash git ghostty nvim bin antigravity claude codex
+          stow --no-folding -R -t "$tmp_home" -d stow bash git ghostty nvim bin antigravity claude codex opencode
           test -L "$tmp_home/.bashrc"
           test -L "$tmp_home/.inputrc"
           test -L "$tmp_home/.config/bash/environment.bash"
@@ -38,7 +38,7 @@ jobs:
           test ! -e "$tmp_home/.config/herdr"
           test ! -e "$tmp_home/.config/plannotator-tui"
           test ! -e "$tmp_home/.pi"
-          test ! -e "$tmp_home/.config/opencode"
+          cmp "$tmp_home/.config/opencode/AGENTS.md" "$tmp_home/.codex/AGENTS.md"
           test -L "$tmp_home/.gemini/config/hooks.json"
           test -L "$tmp_home/.gemini/config/hooks/agy-pretool-guardrail.sh"
           test -L "$tmp_home/.claude/settings.json"

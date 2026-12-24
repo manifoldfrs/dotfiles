@@ -34,6 +34,7 @@ python3 test/dotfiles_test.py
 bash test/stow_preflight_test.sh "$DOTFILES_DIR"
 if command -v node >/dev/null 2>&1; then
     bash test/backup_npm_test.sh "$DOTFILES_DIR"
+    node --test test/opencode_guardrails_test.mjs
 fi
 bash test/agent_skills_sync_test.sh "$DOTFILES_DIR"
 bash test/agent_skills_distribution_test.sh "$DOTFILES_DIR"
@@ -94,7 +95,7 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && cmp "$STOW_TEST_HOME/.grok/hooks/guardrails.json" "$DOTFILES_DIR/stow/grok/.grok/hooks/guardrails.json" \
     && [ ! -L "$STOW_TEST_HOME/.pi/agent/mcp.json" ] \
     && grep -Fxq '{}' "$STOW_TEST_HOME/.pi/agent/mcp.json" \
-    && [ ! -e "$STOW_TEST_HOME/.config/opencode" ] \
+    && cmp "$STOW_TEST_HOME/.config/opencode/AGENTS.md" "$STOW_TEST_HOME/.codex/AGENTS.md" \
     && [ ! -L "$DOTFILES_DIR/stow/codex/.codex/hooks/block-dangerous-bash.sh" ] \
     && [ -L "$DOTFILES_DIR/stow/claude/.claude/hooks/block-dangerous-bash.sh" ] \
     && [ "$STOW_TEST_HOME/.claude/hooks/block-dangerous-bash.sh" -ef "$STOW_TEST_HOME/.codex/hooks/block-dangerous-bash.sh" ] \

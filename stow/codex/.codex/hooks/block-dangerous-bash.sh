@@ -125,36 +125,4 @@ if grep -qE 'git[[:space:]]+(checkout[[:space:]]+--[[:space:]]+\.|restore[[:spac
   exit 2
 fi
 
-# Rails and Rake commands, used by the Rails checks below
-rails_command='(^|[^A-Za-z0-9_./-])(bin/rails|bin/rake|rails|rake)[[:space:]]'
-
-# Destructive Rails database tasks, allowed only when explicitly targeting the test database
-if grep -qE "$rails_command" <<<"$scan" \
-   && grep -qE '(^|[[:space:]])db:(drop|reset|purge|truncate_all|schema:load|structure:load|seed:replant)([[:space:]]|$)' <<<"$scan" \
-   && ! grep -qE '(^|[[:space:]])RAILS_ENV=test([[:space:]]|$)' <<<"$scan"; then
-  echo "Refusing a destructive Rails database task outside RAILS_ENV=test." >&2
-  echo "These tasks erase development data. Ask the user to run it, or prefix RAILS_ENV=test for the test database." >&2
-  exit 2
-fi
-
-# Rails or Rake commands targeting production
-if grep -qE "$rails_command" <<<"$scan" \
-   && grep -qE '((RAILS|RACK)_ENV=production|(-e|--environment)[[:space:]=]production)([[:space:]]|$)' <<<"$scan"; then
-  echo "Refusing a Rails command against production. Ask the user to run it." >&2
-  exit 2
-fi
-
-# Disabling Rails' protected-environment check
-if grep -qE '(^|[[:space:]])DISABLE_DATABASE_ENVIRONMENT_CHECK=1' <<<"$scan"; then
-  echo "Refusing to bypass Rails' protected-environment database check." >&2
-  exit 2
-fi
-
-# Interactive credentials editing (needs a terminal editor and the master key)
-if grep -qE "$rails_command" <<<"$scan" \
-   && grep -qE '(^|[[:space:]])credentials:edit([[:space:]]|$)' <<<"$scan"; then
-  echo "Refusing 'credentials:edit'. It opens an interactive editor on secrets; ask the user to run it." >&2
-  exit 2
-fi
-
 exit 0

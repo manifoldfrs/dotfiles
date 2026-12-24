@@ -156,7 +156,7 @@ dotfiles diff agentbox --project opto2
 ## Documentation map
 
 - [Rex](docs/rex.md) covers Mac preferences, remote sessions, iPhone access and troubleshooting.
-- [Agent guide](docs/agents.md) covers harnesses, shared rules, guardrails and reviews.
+- [Agent guide](docs/agents.md) covers harnesses, shared rules, [shell and generated-file guardrails](docs/agents.md#guardrails) and reviews.
 - Browse [shared skills](docs/skills.md) and [Open Pstack skills](docs/pstack-skills.md).
 - [MCP setup](mcp/README.md) covers servers, API keys and per-harness configuration.
 - See the [glossary](GLOSSARY.md) for configuration terms and [AGENTS.md](AGENTS.md) for repository rules.
@@ -171,7 +171,8 @@ stow/                     Stow packages, each mirroring $HOME
   ghostty/                Fallback terminal config
   nvim/                   Neovim config (see stow/nvim/AGENTS.md)
   bin/                    ~/.local/bin helpers (anti-slop, artifact-review, rex-annotate, agentbox-auth, spotify-visualizer)
-  codex/                  Primary harness config, theme, global AGENTS.md, hooks, and shared skills
+  opencode/               Primary harness, MCP servers and guardrail adapter
+  codex/                  GPT backup config, theme, global AGENTS.md, hooks, and shared skills
   claude/                 Standalone Claude Code settings and mods; links rules and hooks to codex/
   antigravity/            Antigravity global-rules plugin, PreToolUse guardrails, and Jev Stop hook; links rules and scripts to codex/
   cursor/                 Cursor settings, keybindings, tasks (Library/Application Support/Cursor/User)
@@ -205,7 +206,7 @@ npm-global-packages.txt   Global npm packages (@openai/codex, vercel, tree-sitte
 Rex is the default terminal, Fish is the interactive shell and Bash runs scripts.
 Use [Neovim](#neovim) or [Cursor](#cursor) for editing.
 
-Rex, Neovim, Codex, Claude Code, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
+Rex, Neovim, OpenCode, Codex, Claude Code, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
 Antigravity CLI inherits the Rex palette with its **Terminal** color scheme.
 The terminal font is **MonoLisaCode 14 pt** where the app allows it.
 Rex is the exception because its theme and font live in app settings rather than `init.lua` (see [docs/rex.md](docs/rex.md#app-settings-one-time-per-machine)).
@@ -281,7 +282,10 @@ Leaving the checkout in Fish restores the previous Node search path.
 
 ### AI agents
 
-Codex is the primary harness.
+Start [OpenCode](docs/agents.md#opencode-primary-harness) with `oc` or resume with `occ`.
+OpenCode defaults to GPT-6.3 Astra Medium and Tokyo Night (dark).
+Interactive sessions auto-approve ordinary tool requests. See [permission limits](docs/agents.md#opencode-primary-harness).
+Use Codex as the GPT backup and Antigravity CLI as the Gemini backup.
 The [Codex template](stow/codex/.codex/config.toml) enables hooks and leaves approval and sandbox policies unset.
 Run `codex -a on-request -s workspace-write` for one session with on-request approvals and the workspace sandbox.
 
@@ -350,7 +354,7 @@ See [AGENTS.md](AGENTS.md) for validation requirements.
 
 Run `readlink` on the edited file.
 If a managed link no longer points into this checkout, rerun `./scripts/stow.sh apply`.
-[Codex preferences](docs/agents.md#codex-primary-harness) stay local by design.
+[Codex preferences](docs/agents.md#codex-gpt-backup) stay local by design.
 
 ### Neovim fails to load a language server or parser
 

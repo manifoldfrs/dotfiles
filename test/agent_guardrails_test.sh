@@ -10,13 +10,6 @@ app_dir=$(mktemp -d)
 trap 'rm -rf "$app_dir"' EXIT
 failures=0
 
-mkdir -p "$app_dir/db/migrate" "$app_dir/config/credentials"
-cat >"$app_dir/db/schema.rb" <<'RUBY'
-ActiveRecord::Schema[8.0].define(version: 2026_09_01_120000) do
-end
-RUBY
-touch "$app_dir/db/migrate/20260901120000_create_cards.rb"
-touch "$app_dir/db/migrate/20261001090000_add_title_to_cards.rb"
 ln -s "$repo_dir/stow/codex/.codex" "$app_dir/.codex"
 
 run_bash_hook() {
@@ -58,48 +51,27 @@ expect() {
     fi
 }
 
-expect block run_bash_hook 'bin/rails db:drop'
-expect block run_bash_hook 'bundle exec rake db:reset'
-expect block run_bash_hook 'bin/rails db:schema:load'
-expect block run_bash_hook 'bin/rails db:purge'
-expect block run_bash_hook 'bin/rails db:seed:replant'
-expect block run_bash_hook 'bin/rails db:truncate_all'
-expect block run_bash_hook 'RAILS_ENV=production bin/rails db:migrate'
-expect block run_bash_hook 'bin/rails runner -e production "User.count"'
-expect block run_bash_hook 'bin/rails console --environment=production'
-expect block run_bash_hook 'DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bin/rails db:migrate'
-expect block run_bash_hook 'bin/rails credentials:edit'
-expect allow run_bash_hook 'RAILS_ENV=test bin/rails db:reset'
-expect allow run_bash_hook 'bin/rails db:migrate'
-expect allow run_bash_hook 'bin/rails db:rollback'
-expect allow run_bash_hook 'bin/rails test test/models/card_test.rb'
-expect allow run_bash_hook 'bin/rails credentials:show'
+expect allow run_bash_hook 'bin/rails db:drop'
+expect allow run_bash_hook 'bundle exec rake db:reset'
+expect allow run_bash_hook 'RAILS_ENV=production bin/rails runner "User.count"'
+expect allow run_bash_hook 'DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bin/rails db:migrate'
+expect allow run_bash_hook 'bin/rails credentials:edit'
 expect allow run_bash_hook 'rg production config/deploy.yml'
 
-expect block run_grok_bash_hook 'bin/rails db:drop'
+expect block run_grok_bash_hook 'git reset --hard'
 expect allow run_grok_bash_hook 'git status'
 expect block run_grok_edit_hook '{"toolInput":{"path":"client.gen.ts"}}'
 expect allow run_grok_edit_hook '{"tool_input":{"file_path":"client.ts"}}'
 expect block run_grok_edit_hook '{"toolInput":{"path":"client.ts"},"toolInputTruncated":true}'
 
-expect block run_edit_hook "$app_dir/db/schema.rb"
-expect block run_edit_hook 'db/schema.rb'
-expect block run_codex_patch_hook "$app_dir/db/schema.rb"
-expect allow run_codex_patch_hook "$app_dir/db/seeds.rb"
-expect block run_edit_hook "$app_dir/db/queue_schema.rb"
-expect block run_edit_hook "$app_dir/db/structure.sql"
-expect block run_edit_hook "$app_dir/Gemfile.lock"
-expect block run_edit_hook "$app_dir/config/credentials.yml.enc"
-expect block run_edit_hook "$app_dir/config/credentials/production.yml.enc"
-expect block run_edit_hook "$app_dir/config/master.key"
-expect block run_edit_hook "$app_dir/config/credentials/production.key"
-expect block run_edit_hook "$app_dir/db/migrate/20260901120000_create_cards.rb"
-expect block run_edit_hook 'db/migrate/20260901120000_create_cards.rb'
-expect allow run_edit_hook "$app_dir/db/migrate/20261001090000_add_title_to_cards.rb"
-expect allow run_edit_hook "$app_dir/db/migrate/20261002090000_add_body_to_cards.rb"
-expect allow run_edit_hook "$app_dir/db/seeds.rb"
-expect allow run_edit_hook "$app_dir/app/models/card.rb"
-expect allow run_edit_hook "$app_dir/Gemfile"
+expect allow run_edit_hook 'db/schema.rb'
+expect allow run_edit_hook 'db/structure.sql'
+expect allow run_edit_hook 'Gemfile.lock'
+expect allow run_edit_hook 'config/credentials/production.yml.enc'
+expect allow run_edit_hook 'config/master.key'
+expect block run_edit_hook "$app_dir/card.pb.go"
+expect block run_codex_patch_hook "$app_dir/client.gen.ts"
+expect allow run_codex_patch_hook "$app_dir/client.ts"
 
 expect block run_bash_hook 'git commit --no-verify -m wip'
 expect block run_bash_hook 'git push --force origin main'
@@ -155,7 +127,6 @@ expect allow run_bash_hook 'echo "do not use --no-verify" > notes.md'
 expect allow run_bash_hook 'rg -- --no-verify stow'
 expect allow run_bash_hook 'git commit -m "explain why git commit --no-verify is refused"'
 expect allow run_bash_hook 'git commit -m "remove rm -rf / guard"'
-expect allow run_bash_hook 'echo "bin/rails db:drop is refused"'
 expect allow run_bash_hook $'git commit -m "$(cat <<\'EOF\'\nstop git commit --no-verify and rm -rf / false positives, it\'s noisy\nEOF\n)"'
 expect allow run_bash_hook $'cat > notes.md <<\'EOF\'\ngit push --force origin main\nEOF'
 
@@ -164,17 +135,8 @@ expect block run_bash_hook "ssh host 'rm -rf /'"
 expect block run_bash_hook 'eval "git commit --no-verify -m wip"'
 expect block run_bash_hook $'bash <<\'EOF\'\nrm -rf /\nEOF'
 expect block run_bash_hook $'cat <<\'EOF\' | sh\ngit reset --hard\nEOF'
-expect block run_bash_hook 'RAILS_ENV="production" bin/rails db:migrate'
 expect block run_bash_hook 'git reset --hard'
 expect block run_bash_hook 'git restore . && git status'
-
-sql_app_dir=$(mktemp -d)
-mkdir -p "$sql_app_dir/db/migrate"
-printf "INSERT INTO \"schema_migrations\" (version) VALUES\n('20260801000000'),\n('20260901120000');\n" >"$sql_app_dir/db/structure.sql"
-touch "$sql_app_dir/db/migrate/20260901120000_create_cards.rb" "$sql_app_dir/db/migrate/20261001090000_add_title_to_cards.rb"
-expect block run_edit_hook "$sql_app_dir/db/migrate/20260901120000_create_cards.rb"
-expect allow run_edit_hook "$sql_app_dir/db/migrate/20261001090000_add_title_to_cards.rb"
-rm -rf "$sql_app_dir"
 
 expect_agy() {
     local expected=$1
@@ -198,15 +160,12 @@ expect_agy() {
 }
 
 expect_agy deny bash "$(jq -n '{toolCall: {name: "run_command", args: {CommandLine: "git push --force origin main"}}}')"
-expect_agy deny bash "$(jq -n '{toolCall: {name: "run_command", args: {CommandLine: "bin/rails db:drop"}}}')"
 expect_agy deny bash "$(jq -n '{toolCall: {name: "run_command", args: {CommandLine: "rm -rf /"}}}')"
 expect_agy allow bash "$(jq -n '{toolCall: {name: "run_command", args: {CommandLine: "git status"}}}')"
-expect_agy allow bash "$(jq -n '{toolCall: {name: "run_command", args: {CommandLine: "RAILS_ENV=test bin/rails db:reset"}}}')"
-expect_agy deny edit "$(jq -n --arg path "$app_dir/db/schema.rb" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $path}}}')"
-expect_agy deny edit "$(jq -n --arg path 'db/migrate/20260901120000_create_cards.rb' --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "write_file", args: {Path: $path}}}')"
-expect_agy deny edit "$(jq -n --arg path "$app_dir/Gemfile.lock" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "replace_file_content", args: {TargetFile: $path}}}')"
-expect_agy allow edit "$(jq -n --arg path "$app_dir/app/models/card.rb" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $path}}}')"
-expect_agy allow edit "$(jq -n --arg path "$app_dir/db/migrate/20261001090000_add_title_to_cards.rb" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $path}}}')"
+expect_agy deny edit "$(jq -n --arg path "$app_dir/card.pb.go" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $path}}}')"
+expect_agy deny edit "$(jq -n --arg path 'client.gen.ts' --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "write_file", args: {Path: $path}}}')"
+expect_agy deny edit "$(jq -n --arg path "$app_dir/src/generated/card.ts" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "replace_file_content", args: {TargetFile: $path}}}')"
+expect_agy allow edit "$(jq -n --arg path "$app_dir/src/card.ts" --arg cwd "$app_dir" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $path}}}')"
 expect_agy deny bash '{malformed json'
 expect_agy deny edit '{malformed json'
 
@@ -341,4 +300,4 @@ if [ "$failures" -ne 0 ]; then
     exit 1
 fi
 
-printf 'PASS: agent guardrails block destructive Rails commands and generated Rails files\n'
+printf 'PASS: agent guardrails check shell commands and generated files\n'

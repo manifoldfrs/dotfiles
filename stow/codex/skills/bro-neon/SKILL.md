@@ -4,7 +4,7 @@ description: "Use when the user invokes $bro-neon to get a plain-language explan
 ---
 
 Use the user's question, or the previous reply if they invoke `$bro-neon` alone.
-Investigate in Codex first and gather the relevant workspace facts, source links, and caveats.
+Investigate in the current harness first and gather the relevant workspace facts, source links, and caveats.
 Give Gemini the original question and that evidence, omitting credentials and unrelated context.
 Ask it to answer the user directly in plain language and preserve uncertainty.
 

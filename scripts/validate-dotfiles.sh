@@ -7,7 +7,7 @@ STOW_DIR="$DOTFILES_DIR/stow"
 STOW_PACKAGES=("$@")
 
 if [[ ${#STOW_PACKAGES[@]} -eq 0 ]]; then
-    STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex cursor grok)
+    STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex opencode cursor grok)
 fi
 
 if ! command -v stow &>/dev/null; then

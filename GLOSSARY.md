@@ -39,10 +39,12 @@ _Avoid_: Package, live configuration
 ## Agent configuration
 
 **Primary harness**:
-Codex, which owns the canonical global agent rules, shared skill catalog, and shared shell guardrail hooks.
+OpenCode is the default for interactive work.
+Codex is the GPT backup and Antigravity CLI is the Gemini backup.
+The Codex package owns the canonical global agent rules, shared skill catalog, and shared shell guardrail hooks.
 Codex runs independent reviews through Codex CLI, Claude Code, and Antigravity CLI.
 Shared MCP definitions live in `mcp/shared/servers.json`.
-Historical Pi and OpenCode configurations live under `old/stow/`.
+Pi and the previous OpenCode configuration live under `old/stow/`.
 Codex owns its Jev registration.
 _Avoid_: Default agent
 
