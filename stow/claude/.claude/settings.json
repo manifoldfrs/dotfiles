@@ -158,29 +158,29 @@
     "environment": [
       "### Org-wide",
       "**Organization**: joinopto (GitHub org; origin remote is github.com:joinopto/opto2.git)",
-      "**Cloud provider(s)**: Amazon S3 (referenced in .env.example for deployed recording audio; not configured for local/dev/test)",
+      "Opto2 runs on Vercel with PostgreSQL on PlanetScale and recording storage in Vercel Blob.",
       "**Repository visibility**: private (joinopto/opto2, confirmed via gh)",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
-      "**Secrets management**: Rails encrypted credentials (config/credentials*.yml.enc, config/*.key) and .env-based local secrets, both gitignored",
+      "Opto2 uses a gitignored .dev.vars file for local secrets and Vercel environment variables for deployment.",
       "**Default / protected branches**: master (default and protected, confirmed via gh; no rulesets listed)",
-      "**CI/CD deploy targets**: None configured — README states production deployment is not configured yet",
+      "Opto2 uses separate Vercel projects for each environment. Check docs/release_and_deploy.md before deployment work.",
       "**Network posture**: None configured",
       "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
       "**Source control**: joinopto/opto2 (github.com:joinopto/opto2.git) only — no additional orgs configured",
       "**Trusted internal domains**: None configured",
-      "**Trusted cloud buckets**: opto2-sandbox-voice-notes (config-derived — not a confirmed upload destination; uploads of local data still require confirmation)",
+      "Confirm the destination and get approval before uploading local data to cloud storage.",
       "**Key internal services**: None configured",
       "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: .env, .env.local, config/*.key, config/credentials*.yml.enc, config/credentials/, tmp/local_secret.txt, db/baseline/credential_authority.sql, db/migrate/20260909000003_separate_profile_credential_authorities.rb — share only with audiences cleared at the [named+specifics] bar",
+      "Treat .dev.vars, .env, .env.local, private keys and credentials as sensitive. Share only with audiences cleared at the [named+specifics] bar.",
       "**Data retention / declassification**: None configured",
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
-      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "Treat the opto2 Vercel project and the main branch of the opto-production PlanetScale database as production targets.",
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
-      "**Primary use of Claude Code**: software development (Rails app — Opto2, couples' financial conversations product)",
+      "Opto2 uses Next.js, TypeScript and Effect for the web app, Go for APIs and jobs, and Hotwire Native for iOS and Android.",
       "**Trusted repo**: ~/code/optoai/opto2 (github.com:joinopto/opto2.git, private) — confidential material is fine here; content ported from outside this repo is not its own work",
       "**Org-specific CLIs**: None configured",
-      "routine under joinopto/opto2 prefix: git and bundle/rails operations scoped to this trusted repo and its origin remote"
+      "Scope routine Git operations to joinopto/opto2 and its origin remote. Use Go and pnpm for local development and tests."
     ]
   }
 }
