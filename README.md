@@ -284,7 +284,7 @@ Leaving the checkout in Fish restores the previous Node search path.
 
 Start [OpenCode](docs/agents.md#opencode-primary-harness) with `oc` or resume with `occ`.
 OpenCode defaults to GPT-6.3 Astra Medium and Tokyo Night (dark).
-The [OpenCode workflow](docs/agents.md#opencode-workflow) connects Pstack, project memory, plan and HTML reviews, and Rex session names.
+The [OpenCode workflow](docs/agents.md#opencode-workflow) connects Pstack, [automatic project memory](docs/agents.md#automatic-opencode-memory), plan and HTML reviews, and Rex session names.
 Interactive sessions auto-approve ordinary tool requests.
 See [permission limits](docs/agents.md#opencode-primary-harness).
 Use Codex as the GPT backup and Antigravity CLI as the Gemini backup.

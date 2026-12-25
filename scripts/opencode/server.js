@@ -3,6 +3,7 @@ import { readFile, realpath } from "node:fs/promises"
 import { homedir } from "node:os"
 import { join, resolve } from "node:path"
 import { promisify } from "node:util"
+import { projectMemory, projectRoot } from "./memory.js"
 
 const run = promisify(execFile)
 const environment = {
@@ -19,10 +20,7 @@ const environment = {
   MCP_TIMEOUT: "60000",
 }
 
-async function memoryIndex(directory) {
-  const git = await run("git", ["rev-parse", "--show-toplevel"], { cwd: directory }).catch(() => null)
-  if (!git) return ""
-  const root = git.stdout.trimEnd()
+async function memoryIndex(root) {
   const file = join(homedir(), ".codex/memories/MEMORY.md")
   const memory = await readFile(file, "utf8").catch(() => "")
   const entries = []
@@ -48,6 +46,7 @@ const workflow = [
 export default {
   id: "dotfiles.workflow",
   async setup(ctx) {
+    const memory = projectMemory(ctx)
     const pending = new Set()
     const planPath = id => join(homedir(), ".opencode/plan", id + ".md")
     await ctx.shell.hook("create.before", ({ env }) => { Object.assign(env, environment) })
@@ -55,7 +54,10 @@ export default {
       if ((await ctx.session.get({ sessionID })).parentID) return
       const lines = [workflow]
       if (agent === "plan") lines.push("Write the completed plan to " + planPath(sessionID) + " for automatic Plannotator review. Do not write drafts there.")
-      if (model.providerID === "openai") lines.push(await memoryIndex(ctx.location.directory))
+      if (model.providerID === "openai") {
+        const root = await projectRoot(ctx.location.directory)
+        if (root) lines.push(await memoryIndex(root), await memory.recall(root).catch(() => ""))
+      }
       system.push({ type: "text", text: lines.filter(Boolean).join("\n") })
     })
     await ctx.tool.hook("execute.after", ({ agent, sessionID, tool, input, status }) => {
@@ -69,7 +71,11 @@ export default {
       if (paths.some(path => path && resolve(ctx.location.directory, path) === planPath(sessionID))) pending.add(sessionID)
     })
     await ctx.session.hook("experimental.idle", async ({ sessionID, background }) => {
-      if (background?.length || !pending.delete(sessionID) || (await ctx.session.get({ sessionID })).parentID) return
+      if (background?.length || (await ctx.session.get({ sessionID })).parentID) return
+      if (!pending.delete(sessionID)) {
+        await memory.schedule(sessionID).catch(() => console.warn("OpenCode project memory unavailable."))
+        return
+      }
       const path = planPath(sessionID)
       let text
       try {

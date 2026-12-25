@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, symlinkSync
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
+import { projectMemory } from "../scripts/opencode/memory.js"
 import server from "../stow/opencode/.config/opencode/plugins/workflow/server.js"
 import tui from "../stow/opencode/.config/opencode/plugins/workflow/tui.js"
 
@@ -29,7 +30,7 @@ test("OpenCode scopes memory, plan reviews and Rex labels to their originating p
   const get = ({ sessionID }) => sessionID === "child" ? { parentID: "root" } : {}
   await server.setup({
     location: { directory }, shell: { hook }, tool: { hook },
-    session: { hook, get, synthetic: data => results.push(data) },
+    session: { hook, get, context: () => [], synthetic: data => results.push(data) },
   })
   const env = { OTHER: "keep" }
   hooks["create.before"]({ env })
@@ -85,4 +86,80 @@ fi
     await hooks["session.renamed"]({ data: { sessionID, title: "Fix login redirect" } })
   }
   assert.equal(readFileSync(join(home, "renamed"), "utf8"), "session rename pane fix-login-redirect\n")
+})
+
+test("OpenCode batches private project notes, recalls them across sessions and replaces corrected topics", async t => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "memory-")))
+  const original = process.env.HOME
+  process.env.HOME = home
+  t.after(() => {
+    process.env.HOME = original
+    rmSync(home, { recursive: true, force: true })
+  })
+  const directory = join(home, "demo")
+  execFileSync("git", ["init", "-q", directory])
+  const folder = join(home, ".agents/memory", directory)
+  const model = { providerID: "openai", id: "gpt-6.3-astra", variant: "medium" }
+  const user = { type: "user", text: "Use pnpm here." }
+  const last = { id: "first", type: "assistant", model, finish: "stop", content: [
+    { type: "reasoning", text: "hidden" }, { type: "text", text: "Confirmed pnpm. See file:///work/example/packages/web/scripts/test.js" },
+  ] }
+  const requests = []
+  let text = JSON.stringify([{ topic: "Packages", note: "Use pnpm." }, { topic: "secret", note: "omitted" }])
+  const ctx = {
+    location: { directory },
+    session: { context: () => [user, { type: "tool", text: "internal" }, last] },
+    experimental: { generate: { text(input) {
+      requests.push(input)
+      return { text }
+    } } },
+  }
+  let flush
+  const memory = projectMemory(ctx, (callback, delay) => {
+    assert.equal(delay, 90000)
+    flush = callback
+    return { unref() {} }
+  })
+  await memory.schedule("one")
+  last.id = "second"
+  user.text = "Keep this convention."
+  await memory.schedule("two")
+  assert.equal(requests.length, 0)
+  await flush()
+  assert.equal(requests.length, 1)
+  assert.deepEqual(requests[0].model, model)
+  assert.match(requests[0].prompt, /Use pnpm here/)
+  assert.match(requests[0].prompt, /Keep this convention/)
+  assert.doesNotMatch(requests[0].prompt, /hidden|internal/)
+  const fresh = projectMemory(ctx)
+  const saved = await fresh.recall(directory)
+  assert.match(saved, /Use pnpm/)
+  assert.doesNotMatch(saved, /omitted/)
+  assert.equal(await fresh.recall(directory + "2"), "")
+  text = JSON.stringify([{ topic: "packages", note: "Use bun." }])
+  await memory.schedule("three")
+  await flush()
+  const updated = await fresh.recall(directory)
+  assert.match(updated, /Use bun/)
+  assert.doesNotMatch(updated, /pnpm/)
+  text = "invalid output"
+  await memory.schedule("four")
+  await flush()
+  assert.equal(await fresh.recall(directory), updated)
+  flush = undefined
+  for (const value of ["off the record", "password: example", "no memory"]) {
+    user.text = value
+    await memory.schedule("private")
+  }
+  user.text = "Remember our package manager."
+  last.error = "failed"
+  await memory.schedule("failed")
+  delete last.error
+  last.model = { providerID: "other" }
+  await memory.schedule("other")
+  last.model = model
+  writeFileSync(join(folder, "opencode.off"), "")
+  await memory.schedule("disabled")
+  assert.equal(await fresh.recall(directory), "")
+  assert.equal(flush, undefined)
 })

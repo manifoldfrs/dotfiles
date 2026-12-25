@@ -69,8 +69,39 @@ Recheck after Pstack upgrades because the launcher uses the internal runner API.
 For OpenAI sessions, the server includes up to six topic titles and line numbers from the native Codex memory index for the exact Git root.
 The agent can read the relevant sections on demand.
 Both harnesses can use explicitly shared notes under `~/.agents/memory<absolute Git root>/notes.md`.
-Native memory writes and automatic consolidation stay in Codex.
-The index filter controls automatic context, not filesystem permissions.
+OpenCode maintains its own [automatic project memory](../scripts/opencode/memory.js) alongside these notes.
+It never writes to the Codex memory store.
+The index filter controls automatic context only and does not restrict filesystem access.
+
+#### Automatic OpenCode memory
+
+OpenCode batches up to six completed top-level OpenAI turns in a Git checkout.
+After 90 seconds without another eligible completion, the running server asks the last turn's model for durable decisions, preferences and verified fixes.
+This costs one extra model request per batch against the configured provider allowance.
+Keep the background service running for the delay.
+A one-shot `opencode run` can exit before the timer fires if the service is stopped.
+Run `opencode service start` first for persistent memory across one-shot commands.
+Exiting a standalone process or reloading the server before the timer fires drops pending turns.
+Quota errors and malformed replies leave saved notes intact.
+
+The summary request includes existing project notes, up to 1,500 characters of each user prompt and the last 2,500 characters of each final answer.
+It excludes raw tool and reasoning parts, failed turns, Plan-mode turns and turns matching common credential patterns.
+Filtering is best effort.
+Include `no memory` in a prompt to skip saving that turn.
+The plugin keeps 24 topics per checkout, replaces matching topic names and includes the notes as historical context in later top-level OpenAI requests.
+
+From inside the repository, inspect the notes or disable automatic OpenCode recall and updates with these commands.
+The separate read-only Codex index remains available.
+
+```bash
+memory_dir="$HOME/.agents/memory$(git rev-parse --show-toplevel)"
+cat "$memory_dir/opencode.json"
+mkdir -p "$memory_dir"
+touch "$memory_dir/opencode.off"
+```
+
+Remove `opencode.off` to resume.
+To forget a note, remove its object from the JSON array while updates are paused.
 
 OpenCode child shells get the same non-secret Git editor, Claude and MCP defaults as the Mac Codex configuration.
 `scripts/harness_sync.sh` takes the OpenCode Jev version from the Codex template.
