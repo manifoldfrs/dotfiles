@@ -7,6 +7,9 @@
     "name": "tokyonight",
     "mode": "dark"
   },
+  "tabs": {
+    "mode": "off"
+  },
   "session": {
     "sidebar": "hide",
     "verbosity": "low",
