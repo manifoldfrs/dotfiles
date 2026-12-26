@@ -37,6 +37,7 @@ Check [MCP setup](../mcp/README.md#opencode) separately.
 Start with `oc` (`opencode`) or resume with `occ` (`opencode --continue`) in a new shell.
 The default is GPT-6.3 Astra Fast.
 The [CLI settings](../stow/opencode/.config/opencode/cli.json) select Tokyo Night in dark mode and show the usage footer in Mini.
+Press `$` in the prompt to search for a skill, or paste text like `$HOME` to enter a literal dollar sign.
 The full interface uses a compact transcript and shows the sidebar when space allows.
 Use `Ctrl-T` to cycle reasoning levels.
 Interactive sessions start in `Build auto` and automatically approve ordinary permission requests, including file access and shell commands.
