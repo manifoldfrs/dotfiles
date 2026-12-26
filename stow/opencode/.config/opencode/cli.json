@@ -8,7 +8,7 @@
     "mode": "dark"
   },
   "session": {
-    "sidebar": "auto",
+    "sidebar": "hide",
     "verbosity": "low",
     "permissions": "autoaccept"
   },
