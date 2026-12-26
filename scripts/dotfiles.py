@@ -64,7 +64,7 @@ def stow_plan(packages):
     output = result.stdout + result.stderr
     if result.returncode:
         raise ValueError("Stow plan failed\n" + output.strip())
-    return sorted(re.findall(r"^LINK: (.+?) => ", output, re.MULTILINE))
+    return sorted(re.findall(r"^(?:RE)?LINK: (.+?) => ", output, re.MULTILINE))
 
 
 def plugin_plan(app, config, report):

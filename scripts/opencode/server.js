@@ -38,7 +38,7 @@ async function memoryIndex(root) {
 
 const workflow = [
   "For substantive engineering tasks load poteto-mode first if installed. Use unprefixed Pstack skills.",
-  "Only delegate with user authorization. Use ~/.codex/pstack-models.md role assignments also for OpenCode. Use native subagents for inherit-parent.",
+  "Only delegate with user authorization. Use ~/.config/opencode/pstack-models.md for role assignments. Use native subagents for inherit-parent.",
   "For explicit external providers use ~/.config/opencode/bin/pstack instead of pstack-runner, omitting --parent. Use its watch-pr subcommand for PR watching.",
   "For reviewable HTML load artifact-review. Use artifact-review --stdin for generated HTML, wait for stdout feedback and handle it in this session.",
 ].join("\n")

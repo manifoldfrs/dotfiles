@@ -15,7 +15,7 @@ export default {
       const value = shell ? input.command ?? input.cmd : patch ? input.patchText ?? input.patch ?? input.input : input.path ?? input.filePath
       if (typeof value !== "string" || !value) throw new Error(`Missing ${field} for ${tool}`)
 
-      const result = spawnSync(join(homedir(), ".codex/hooks", script), {
+      const result = spawnSync(join(homedir(), ".config/opencode/hooks", script), {
         cwd: resolve(ctx.location.directory, shell ? input.workdir ?? "." : "."),
         input: JSON.stringify({ tool_name: tool, tool_input: { [field]: value } }),
         encoding: "utf8",

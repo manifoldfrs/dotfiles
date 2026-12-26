@@ -11,7 +11,7 @@ link_skill() {
     local source_dir=$1 name=${1##*/}
     local target="$DEST/$name"
     [[ -f "$source_dir/SKILL.md" ]] || return 0
-    [[ ! -f "$HOME/.agents/skills/$name/SKILL.md" && ! -f "$CODEX_DIR/skills/$name/SKILL.md" ]] || return 0
+    [[ ! -f "$HOME/.agents/skills/$name/SKILL.md" && ! -f "${DEST%/*}/$name/SKILL.md" ]] || return 0
     if [[ -L "$target" && $(readlink "$target") == "$CODEX_DIR"/*/"$name" ]]; then
         ln -sfn "$source_dir" "$target"
     elif [[ -e "$target" || -L "$target" ]]; then

@@ -6,7 +6,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
-DEST="$DOTFILES_DIR/stow/codex/skills/shared"
+DEST="$DOTFILES_DIR/stow/opencode/skills/shared"
 MANIFEST_NAME=".skill-sources.tsv"
 MATT_REPO="https://github.com/mattpocock/skills.git"
 DMMULROY_REPO="https://github.com/dmmulroy/.dotfiles.git"

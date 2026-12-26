@@ -1,1 +1,1 @@
-../../../../codex/.codex/hooks/block-generated-edits.sh
+../../../../opencode/.config/opencode/hooks/block-generated-edits.sh

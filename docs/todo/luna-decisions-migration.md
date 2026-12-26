@@ -2,7 +2,7 @@
 
 ## Research update · December 15, 2026
 
-Luna supports all three question types behind the twelve Jev tools in [this configuration](../../stow/codex/skills/shared/jev/reference/tools.md).
+Luna supports all three question types behind the twelve Jev tools in [this configuration](../../stow/opencode/skills/shared/jev/reference/tools.md).
 The published MCP package still lacks an OpenAI provider.
 Switching the model requires an adapter and a check that the same evidence leads to the intended action.
 Direct CI and application clients need separate changes because they bypass MCP.
@@ -112,7 +112,7 @@ Report Luna as the actual provider in diagnostics and user-facing review output.
   Cover all twelve tools: screen, verify, noul, find, rerank, classify, decide, compare, extract, audit, review, and gate.
   Record expected and observed actions, false passes, false blocks, refusals, latency, and token usage.
   Evaluate cutoffs against labeled outcomes because the same probability can produce different decisions across providers.
-  Resolve unexplained action changes and failed cases before switching live defaults. [Current tool contracts](../../stow/codex/skills/shared/jev/reference/tools.md)
+  Resolve unexplained action changes and failed cases before switching live defaults. [Current tool contracts](../../stow/opencode/skills/shared/jev/reference/tools.md)
 
 ## 3. Switch the personal agent stack
 
@@ -125,7 +125,7 @@ Test both registrations with the same pinned build and check the separately enab
 
 - [ ] Update the [Codex-owned registration](../../stow/codex/.codex/config.toml) and [shared MCP registry](../../mcp/shared/servers.json).
   Preserve Code Mode exposure, approval settings, and fetch-and-screen ordering.
-  Update the [global rules](../../stow/codex/.codex/AGENTS.md), [Jev skill](../../stow/codex/skills/shared/jev/SKILL.md), and [decision-models skill](../../stow/codex/skills/shared/decision-models/SKILL.md) for the Luna-backed tool contract.
+  Update the [global rules](../../stow/opencode/.config/opencode/AGENTS.md), [Jev skill](../../stow/opencode/skills/shared/jev/SKILL.md), and [decision-models skill](../../stow/opencode/skills/shared/decision-models/SKILL.md) for the Luna-backed tool contract.
   Keep exact lookups, permissions, and action policy in code.
 - [ ] Review the [Claude Code hook source](../../mcp/shared/jev.ts) and [Antigravity Stop hook](../../stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh) against the new results.
   Regenerate managed copies through `scripts/harness_sync.sh` if their canonical sources change.

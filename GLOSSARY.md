@@ -41,15 +41,15 @@ _Avoid_: Package, live configuration
 **Primary harness**:
 OpenCode is the default for interactive work.
 Codex is the GPT backup and Antigravity CLI is the Gemini backup.
-The Codex package owns the canonical global agent rules, shared skill catalog, and shared shell guardrail hooks.
-Codex runs independent reviews through Codex CLI, Claude Code, and Antigravity CLI.
+The OpenCode package owns the canonical global agent rules, shared skill catalog, and shared shell guardrail hooks.
+OpenCode coordinates independent reviews through Codex CLI, Claude Code, and Antigravity CLI.
 Shared MCP definitions live in `mcp/shared/servers.json`.
 Pi and the previous OpenCode configuration live under `old/stow/`.
 Codex owns its Jev registration.
 _Avoid_: Default agent
 
 **Shared skill catalog**:
-The tracked set of agent skills made available to supported harnesses from one canonical source tree, `stow/codex/skills/shared/`.
+The tracked set of agent skills made available to supported harnesses from one canonical source tree, `stow/opencode/skills/shared/`.
 _Avoid_: Claude skills, Pi skills
 
 **Pi workflow catalog**:
@@ -81,8 +81,8 @@ _Avoid_: Skill copy
 
 **Global agent rules**:
 User-scoped instructions shared across repositories and imported by supported coding-agent harnesses.
-The canonical tracked file is `stow/codex/.codex/AGENTS.md`.
-The Claude Code and Grok Build Stow packages expose it through relative symlinks.
+The canonical tracked file is `stow/opencode/.config/opencode/AGENTS.md`.
+The Codex, Claude Code, Antigravity and Grok Build Stow packages expose it through relative symlinks.
 _Avoid_: Project rules
 
 **Project rules**:

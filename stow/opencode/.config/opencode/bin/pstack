@@ -9,7 +9,7 @@ fi
 SCRIPTS=$(cd "$SKILL/scripts" && pwd -P)
 if [[ ${1:-} == watch-pr ]]; then
     shift
-    exec bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh" "$SCRIPTS/watch-pr/watch-pr" "$@"
+    exec bash "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/bin/pstack_watch_pr.sh" "$SCRIPTS/watch-pr/watch-pr" "$@"
 fi
 
 unset BUN_OPTIONS NODE_OPTIONS

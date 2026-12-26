@@ -1,0 +1,2 @@
+# Link skill directories as units and keep the catalog out of ~/skills.
+^/skills(?:/|$)

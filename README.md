@@ -171,10 +171,10 @@ stow/                     Stow packages, each mirroring $HOME
   ghostty/                Fallback terminal config
   nvim/                   Neovim config (see stow/nvim/AGENTS.md)
   bin/                    ~/.local/bin helpers (anti-slop, artifact-review, rex-annotate, agentbox-auth, spotify-visualizer)
-  opencode/               Primary harness, MCP servers and guardrail adapter
-  codex/                  GPT backup config, theme, global AGENTS.md, hooks, and shared skills
-  claude/                 Standalone Claude Code settings and mods; links rules and hooks to codex/
-  antigravity/            Antigravity global-rules plugin, PreToolUse guardrails, and Jev Stop hook; links rules and scripts to codex/
+  opencode/               Primary harness, global rules, shared skills, guardrails, Pstack roles and MCP servers
+  codex/                  GPT backup config, theme, native hooks and links to OpenCode
+  claude/                 Standalone Claude Code settings and mods; links rules and hooks to opencode/
+  antigravity/            Antigravity global-rules plugin, PreToolUse guardrails, and Jev Stop hook; links rules and scripts to opencode/
   cursor/                 Cursor settings, keybindings, tasks (Library/Application Support/Cursor/User)
   grok/                   Grok Build settings and hooks
 cursor/extensions.txt     Cursor extension IDs; install with the app's bundled CLI
@@ -296,7 +296,7 @@ Run `codex -a on-request -s workspace-write` for one session with on-request app
 | Task | Guide |
 | --- | --- |
 | Resume work | [Session picker and resume commands](docs/agents.md#resuming-sessions) |
-| Get a second opinion | [Council](docs/agents.md#council) and [Pstack workflows and PR watcher](docs/agents.md#pstack-in-codex-and-claude-code) |
+| Get a second opinion | [Council](docs/agents.md#council) and [Pstack workflows and PR watcher](docs/agents.md#pstack-workflows) |
 | Choose a model or CLI | [Harness roles](docs/agents.md#harness-roles) and [Grok Build](docs/agents.md#grok-build) |
 | Update or regenerate shared skills | [Skill catalog and maintenance commands](docs/agents.md#shared-skill-catalog) |
 | Draw diagrams | [Excalidraw in Codex](mcp/README.md#excalidraw-in-codex) |

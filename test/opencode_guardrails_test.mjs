@@ -12,7 +12,7 @@ test("OpenCode runs the shared guardrails before tool execution", async (t) => {
     process.env.HOME = original
     rmSync(home, { recursive: true, force: true })
   })
-  symlinkSync(resolve("stow/codex/.codex"), join(home, ".codex"))
+  symlinkSync(resolve("stow/opencode/.config"), join(home, ".config"))
   process.env.HOME = home
   let before
   await guardrails.setup({

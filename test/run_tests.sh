@@ -19,8 +19,8 @@ for script in scripts/bootstrap.sh scripts/backup.sh scripts/stow.sh scripts/rex
     stow/bash/.config/bash/functions.bash \
     stow/bin/.local/bin/rex-annotate \
     stow/bin/.local/bin/agentbox-auth \
-    stow/codex/.codex/hooks/block-dangerous-bash.sh \
-    stow/codex/.codex/hooks/block-generated-edits.sh \
+    stow/opencode/.config/opencode/hooks/block-dangerous-bash.sh \
+    stow/opencode/.config/opencode/hooks/block-generated-edits.sh \
     stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh \
     stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh \
     mcp_setup.sh scripts/harness_sync.sh; do
@@ -83,8 +83,8 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && [ ! -e "$STOW_TEST_HOME/.config/herdr" ] \
     && [ ! -e "$STOW_TEST_HOME/.config/plannotator-tui" ] \
     && [ -L "$STOW_TEST_HOME/.config/rex/init.lua" ] \
-    && [ ! -L "$DOTFILES_DIR/stow/codex/.codex/AGENTS.md" ] \
-    && [ -f "$DOTFILES_DIR/stow/codex/.codex/AGENTS.md" ] \
+    && [ ! -L "$DOTFILES_DIR/stow/opencode/.config/opencode/AGENTS.md" ] \
+    && [ -f "$DOTFILES_DIR/stow/opencode/.config/opencode/AGENTS.md" ] \
     && [ -L "$DOTFILES_DIR/stow/claude/.claude/AGENTS.md" ] \
     && cmp "$STOW_TEST_HOME/.codex/AGENTS.md" "$STOW_TEST_HOME/.claude/AGENTS.md" \
     && [ ! -L "$STOW_TEST_HOME/.grok/config.toml" ] \
@@ -99,7 +99,7 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && [ -L "$STOW_TEST_HOME/.config/opencode/plugins/workflow" ] \
     && [ "$STOW_TEST_HOME/.config/opencode/plugins/workflow/server.js" -ef "$DOTFILES_DIR/scripts/opencode/server.js" ] \
     && [ "$STOW_TEST_HOME/.config/opencode/plugins/workflow/tui.js" -ef "$DOTFILES_DIR/scripts/opencode/tui.js" ] \
-    && [ ! -L "$DOTFILES_DIR/stow/codex/.codex/hooks/block-dangerous-bash.sh" ] \
+    && [ ! -L "$DOTFILES_DIR/stow/opencode/.config/opencode/hooks/block-dangerous-bash.sh" ] \
     && [ -L "$DOTFILES_DIR/stow/claude/.claude/hooks/block-dangerous-bash.sh" ] \
     && [ "$STOW_TEST_HOME/.claude/hooks/block-dangerous-bash.sh" -ef "$STOW_TEST_HOME/.codex/hooks/block-dangerous-bash.sh" ] \
     && [ "$STOW_TEST_HOME/.claude/hooks/block-generated-edits.sh" -ef "$STOW_TEST_HOME/.codex/hooks/block-generated-edits.sh" ] \
@@ -113,7 +113,7 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && [ -L "$DOTFILES_DIR/stow/antigravity/.gemini/config/plugins/global-rules/rules/AGENTS.md" ] \
     && cmp "$STOW_TEST_HOME/.codex/AGENTS.md" "$STOW_TEST_HOME/.gemini/config/plugins/global-rules/rules/AGENTS.md" \
     && [ -L "$STOW_TEST_HOME/.gemini/config/skills/jev" ] \
-    && [ "$(readlink "$STOW_TEST_HOME/.gemini/config/skills/jev")" = "$DOTFILES_DIR/stow/codex/skills/shared/jev" ] \
+    && [ "$(readlink "$STOW_TEST_HOME/.gemini/config/skills/jev")" = "$DOTFILES_DIR/stow/opencode/skills/shared/jev" ] \
     && [ ! -L "$STOW_TEST_HOME/.claude/skills/frontend-design/SKILL.md" ] \
     && [ -L "$STOW_TEST_HOME/.claude/keybindings.json" ] \
     && [ ! -e "$STOW_TEST_HOME/.claude/mcp.json" ] \
@@ -122,7 +122,7 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && find "$STOW_TEST_HOME/.claude" -maxdepth 1 -name 'settings.json.backup.*' | grep -q . \
     && [ -L "$STOW_TEST_HOME/.agents/skills/frontend-design" ] \
     && [ -L "$STOW_TEST_HOME/.claude/skills/frontend-design" ] \
-    && [ "$(readlink "$STOW_TEST_HOME/.claude/skills/anti-slop")" = "$DOTFILES_DIR/stow/codex/skills/shared/anti-slop" ] \
+    && [ "$(readlink "$STOW_TEST_HOME/.claude/skills/anti-slop")" = "$DOTFILES_DIR/stow/opencode/skills/shared/anti-slop" ] \
     && [ ! -L "$STOW_TEST_HOME/.agents/skills/deleted-skill" ] \
     && [ ! -e "$STOW_TEST_HOME/AGENTS.md" ]; then
     pass "Default Bash Stow profile is idempotent"

@@ -12,7 +12,8 @@ STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex opencode c
 STOW_FLAGS=(--no-folding -v -t "$HOME" -d "$STOW_DIR")
 OS_NAME="$(uname -s)"
 BASH_LINK="$HOME/.local/bin/bash"
-AGENT_SKILLS_DIR="$STOW_DIR/codex/skills/shared"
+AGENT_SKILLS_DIR="$STOW_DIR/opencode/skills/shared"
+OLD_CODEX_SKILLS_DIR="$STOW_DIR/codex/skills/shared"
 LEGACY_AGENT_SKILLS_DIR="$STOW_DIR/pi/skills"
 SKILL_TARGET_DIRS=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
 BACKED_UP_TARGETS=()
@@ -330,7 +331,7 @@ backup_shared_skill_targets() {
     local target
     local target_dir
 
-    if ! has_stow_package codex; then
+    if ! has_stow_package opencode; then
         return
     fi
 
@@ -414,7 +415,7 @@ ensure_shared_skill_folder_links() {
     local link_dest
     local target_dir
 
-    if ! has_stow_package codex; then
+    if ! has_stow_package opencode; then
         return
     fi
 
@@ -430,6 +431,15 @@ ensure_shared_skill_folder_links() {
 
             src="$skill_dir"
             dest="$target_dir/$(basename "$skill_dir")"
+
+            if [[ -L $dest && $(readlink "$dest") == "$OLD_CODEX_SKILLS_DIR/${skill_dir##*/}" ]]; then
+                if [[ $mode == plan ]]; then
+                    printf 'RELINK: %s => %s\n' "${dest#"$HOME"/}" "$src"
+                else
+                    ln -sfn "$src" "$dest"
+                fi
+                continue
+            fi
 
             if [[ $mode == plan ]]; then
                 if [[ -L $dest && $dest -ef $src ]]; then
@@ -481,7 +491,7 @@ remove_shared_skill_folder_links() {
     local link_dest
     local target_dir
 
-    if ! has_stow_package codex; then
+    if ! has_stow_package opencode; then
         return
     fi
 
@@ -499,7 +509,7 @@ remove_shared_skill_folder_links() {
             fi
 
             link_dest="$(readlink "$dest")"
-            if [ "$link_dest" != "$src" ] && [ "$link_dest" != "$LEGACY_AGENT_SKILLS_DIR/$(basename "$skill_dir")" ]; then
+            if [[ $link_dest != "$src" && $link_dest != "$OLD_CODEX_SKILLS_DIR/${skill_dir##*/}" && $link_dest != "$LEGACY_AGENT_SKILLS_DIR/${skill_dir##*/}" ]]; then
                 continue
             fi
 

@@ -6,5 +6,6 @@ plugins = ["codex", "claude"]
 link_dirs = [
   ".agents/skills", ".claude/skills", ".gemini/config/skills",
   ".codex/skills", ".codex/bin", ".codex/hooks", ".codex/themes",
-  ".config/opencode", ".config/opencode/plugins", ".config/nvim/lua/plugins", ".config/rex", ".config/bash", ".config/fish", ".local/bin",
+  ".config/opencode", ".config/opencode/plugins", ".config/opencode/skills", ".config/opencode/hooks", ".config/opencode/bin",
+  ".config/nvim/lua/plugins", ".config/rex", ".config/bash", ".config/fish", ".local/bin",
 ]

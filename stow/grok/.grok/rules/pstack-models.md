@@ -1,1 +1,1 @@
-../../../codex/.codex/pstack-models.md
+../../../opencode/.config/opencode/pstack-models.md

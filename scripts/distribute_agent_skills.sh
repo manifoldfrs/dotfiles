@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CATALOG="stow/codex/skills/shared"
+CATALOG="stow/opencode/skills/shared"
 PLUGIN="dotfiles-shared-skills"
 DISPLAY_NAME="Dotfiles Shared Skills"
 
@@ -40,14 +40,17 @@ validate_skills() {
 }
 
 export_bundle() (
-    local output="$1" ref="$2" commit skill staged
+    local output="$1" ref="$2" commit skill staged catalog="$CATALOG"
     case "${output##*/}" in
         "$PLUGIN".tar.gz|"$PLUGIN"-*.tar.gz) ;;
         *) error "Name the archive $PLUGIN.tar.gz or $PLUGIN-<suffix>.tar.gz" ;;
     esac
     commit="$(git -C "$DOTFILES_DIR" rev-parse --verify --end-of-options "$ref^{commit}")"
     mkdir "$scratch/source"
-    git -C "$DOTFILES_DIR" archive "$commit:$CATALOG" | tar -xf - -C "$scratch/source"
+    if ! git -C "$DOTFILES_DIR" cat-file -e "$commit:$catalog" 2>/dev/null; then
+        catalog="stow/codex/skills/shared"
+    fi
+    git -C "$DOTFILES_DIR" archive "$commit:$catalog" | tar -xf - -C "$scratch/source"
 
     local plugin_dir="$scratch/$PLUGIN"
     mkdir -p "$plugin_dir/.codex-plugin" "$plugin_dir/skills"

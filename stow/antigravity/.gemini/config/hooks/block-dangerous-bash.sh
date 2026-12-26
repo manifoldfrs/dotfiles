@@ -1,1 +1,1 @@
-../../../../codex/.codex/hooks/block-dangerous-bash.sh
+../../../../opencode/.config/opencode/hooks/block-dangerous-bash.sh

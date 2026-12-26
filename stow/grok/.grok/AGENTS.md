@@ -1,1 +1,1 @@
-../../codex/.codex/AGENTS.md
+../../opencode/.config/opencode/AGENTS.md

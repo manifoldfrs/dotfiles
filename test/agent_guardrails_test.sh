@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_dir=${1:?Pass the dotfiles repository directory}
-guardrails="$repo_dir/stow/codex/.codex/hooks"
+guardrails="$repo_dir/stow/opencode/.config/opencode/hooks"
 agy_guardrail="$repo_dir/stow/antigravity/.gemini/config/hooks/agy-pretool-guardrail.sh"
 agy_jev_stop="$repo_dir/stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh"
 grok_guardrail="$repo_dir/stow/grok/.grok/hooks/guardrail.sh"
@@ -10,7 +10,7 @@ app_dir=$(mktemp -d)
 trap 'rm -rf "$app_dir"' EXIT
 failures=0
 
-ln -s "$repo_dir/stow/codex/.codex" "$app_dir/.codex"
+ln -s "$repo_dir/stow/opencode/.config" "$app_dir/.config"
 
 run_bash_hook() {
     jq -n --arg command "$1" '{tool_input: {command: $command}}' \

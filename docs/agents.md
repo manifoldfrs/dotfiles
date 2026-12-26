@@ -7,7 +7,7 @@ Use Codex as the GPT backup, Antigravity CLI as the Gemini backup and Claude Cod
 | --- | --- |
 | Work across hosts | [Move an Opto2 chat](#hand-off-an-opto2-chat) or [hand off a long task](#handing-off-a-long-task) |
 | Use Codex in a terminal | [Shortcuts](#codex-terminal-shortcuts) and [session resume commands](#resuming-sessions) |
-| Review work | [Council](#council), [Pstack](#pstack-in-codex-and-claude-code), [Plannotator](#planning-and-review-plannotator) or [HTML reviews](#html-artifact-reviews) |
+| Review work | [Council](#council), [Pstack](#pstack-workflows), [Plannotator](#planning-and-review-plannotator) or [HTML reviews](#html-artifact-reviews) |
 | Manage skills | [Browse shared skills](skills.md), [update the catalog](#shared-skill-catalog) or [install in Work and Cloud](#distribute-shared-skills) |
 | Configure integrations | [MCP servers](../mcp/README.md), [Jev](#jev-judgments) and [browser automation](#browser-and-desktop-automation) |
 | Check permissions | [Global rules](#global-rules) and [guardrails](#guardrails) |
@@ -18,8 +18,8 @@ See the [glossary](../GLOSSARY.md) for terms used throughout this guide.
 
 | Harness | Role | Tracked package | Notes |
 | --- | --- | --- | --- |
-| **OpenCode** | Primary harness | `stow/opencode/` | Shares rules, skills and hooks with Codex. |
-| **Codex** | GPT backup | `stow/codex/` | Owns the canonical global `AGENTS.md`, shared skills, and guardrail hook scripts. |
+| **OpenCode** | Primary harness | `stow/opencode/` | Owns the global rules, skill catalog, guardrail scripts and Pstack roles. |
+| **Codex** | GPT backup | `stow/codex/` | Links to OpenCode sources and keeps its native settings and plugin cache. |
 | **Claude Code** | Native Anthropic route | `stow/claude/` | Runs Opus in Council. Use `claude --model fable` when you want Fable. |
 | **Antigravity CLI** | Gemini backup | `stow/antigravity/` | Use `gemini-4-neon-high` for Neon. Interactive `agy` passes `--dangerously-skip-permissions`; `~/.gemini/antigravity-cli/settings.json` stays machine-local. |
 | **Grok Build** | Native xAI route | `stow/grok/` | Reads the shared agent rules and Pstack model roles. Uses the shared guardrail scripts through Grok hooks. |
@@ -29,8 +29,8 @@ Pi and the previous OpenCode configuration are preserved under [`old/stow/`](../
 ## OpenCode (primary harness)
 
 Use OpenCode 2.x (tested with 2.6.7).
-On a new machine, install the Codex and OpenCode Stow packages together so the shared hooks are present.
-Use `./scripts/stow.sh profile-plan codex opencode` to preview and `./scripts/stow.sh profile-apply codex opencode` to link them.
+The OpenCode Stow package installs the shared rules, skills and guardrails on its own.
+Use `./scripts/stow.sh profile-plan opencode` to preview and `./scripts/stow.sh profile-apply opencode` to link them.
 Run `opencode auth login openai` and select ChatGPT for subscription access.
 Check [MCP setup](../mcp/README.md#opencode) separately.
 
@@ -46,7 +46,9 @@ For noninteractive runs, pass `opencode run --auto` to enable auto-approval for 
 For a single Persistent run, use `opencode run -m 'openai/gpt-6.3-astra#persistent' 'your task'`.
 Run `opencode plugin list` to check for `dotfiles.guardrails` and `dotfiles.workflow`.
 
-OpenCode discovers global and project `.agents/skills` and also reads `~/.codex/skills`.
+OpenCode discovers global and project `.agents/skills` along with its own `~/.config/opencode/skills/`.
+The local `artifact-review`, `bro-neon` and `council` skills live in `stow/opencode/skills/` and link into both OpenCode and Codex.
+Vendor-owned plugins remain in their installers’ caches.
 Run `./scripts/link_opencode_skills.sh` after installing or updating trusted Codex plugins to link their local skill directories.
 It skips ambiguous versions and leaves the plugin cache in place.
 Use skill names such as `poteto-mode` without the Codex plugin prefix.
@@ -62,7 +64,7 @@ The terminal client uses the current Rex pane to name generic sessions from thei
 It leaves custom labels alone.
 
 The server adds Pstack instructions to top-level sessions.
-After explicit delegation approval, inherited roles use OpenCode subagents and external roles follow the [Codex model assignments](../stow/codex/.codex/pstack-models.md).
+After explicit delegation approval, inherited roles use OpenCode subagents and external roles follow the [shared model assignments](../stow/opencode/.config/opencode/pstack-models.md).
 The [launcher](../stow/opencode/.config/opencode/bin/pstack) registers OpenCode in the installed runner process without editing the Codex plugin cache.
 Use `~/.config/opencode/bin/pstack --check` with the usual runner arguments except `--parent` to validate a route without starting a worker.
 Recheck after Pstack upgrades because the launcher uses the internal runner API.
@@ -243,8 +245,9 @@ Google documents [consumer-plan limits on using Antigravity from other agents](h
 Prefix the arguments with a minimum score (for example, `$council 9.5 review this diff`) to require that score from every reviewer.
 Council repeats the review after authorized fixes.
 
-### pstack in Codex and Claude Code
+### Pstack workflows
 
+In OpenCode, press `$` and select `poteto-mode` or another linked skill by name.
 See the [Open Pstack skill catalog](pstack-skills.md) for the installed skills and their descriptions.
 
 [Open Pstack](https://github.com/ericlitman/open-pstack) provides Poteto Mode, Arena, and Interrogate as a native Codex plugin.
@@ -266,7 +269,7 @@ claude plugin install pstack@open-pstack --scope user
 In Codex, run the pstack PR watcher through `bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh" <installed-watch-pr-path> [options]`.
 The launcher keeps Bun dependencies in a versioned `open-pstack/poteto-mode` user cache so the pstack startup hook retains its trust.
 
-The [Codex model sheet](../stow/codex/.codex/pstack-models.md) assigns GPT-6.2 Sol Medium and Opus 5.5 High to Arena candidate work, Architect, and Interrogate.
+The [shared model sheet](../stow/opencode/.config/opencode/pstack-models.md) assigns GPT-6.2 Sol Medium and Opus 5.5 High to Arena candidate work, Architect, and Interrogate.
 GPT-6.2 Sol Medium runs as a native Codex subagent under the parent Codex session's sandbox.
 Opus 5.5 High runs in Claude Code with its writer sandbox, and the runner explicitly denies writes to shared Git state.
 A worktree is a separate checkout and does not itself restrict filesystem access.
@@ -307,21 +310,22 @@ Codex's Code Mode, app connectors, and review lifecycle hooks are specific to th
 
 ### Global rules
 
-Codex owns the canonical global rules at `stow/codex/.codex/AGENTS.md`.
-The OpenCode, Claude Code and Grok Build Stow packages link to that file.
+OpenCode owns the canonical global rules at `stow/opencode/.config/opencode/AGENTS.md`.
+The Codex, Claude Code and Grok Build Stow packages link to that file.
 The Antigravity CLI Stow package exposes the same file through the `global-rules` plugin at `stow/antigravity/.gemini/config/plugins/global-rules/`.
 Reload or restart active sessions after editing them.
 
 ### Shared skill catalog
 
-Shared skills live in `stow/codex/skills/shared/`.
+Shared skills live in `stow/opencode/skills/shared/`.
 `scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by OpenCode and Codex), `~/.claude/skills/` (read by Claude Code), and `~/.gemini/config/skills/` (read by Antigravity CLI).
-Stow apply repairs old shared skill links that still point to the retired Pi package.
+OpenCode profile apply repoints existing Codex catalog links.
+Full Stow apply also repairs links to the retired Pi package.
 
 Use `$bro` to simplify the previous reply in the current chat.
-In Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 Neon Medium through the signed-in Antigravity CLI, and get the explanation back in the current chat.
+In OpenCode or Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 Neon Medium through the signed-in Antigravity CLI, and get the explanation back in the current chat.
 
-- Ownership and archive exclusions are recorded in `stow/codex/skills/shared/.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the ownership terms.
+- Ownership and archive exclusions are recorded in `stow/opencode/skills/shared/.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the ownership terms.
 - `local` skills are never overwritten by sync, and `excluded` skills are never restored.
 - Plannotator's own skills are excluded because its installer owns them (run by bootstrap).
 - A new machine gets the tracked snapshot from `./scripts/stow.sh apply` without fetching upstream catalogs.
@@ -338,7 +342,7 @@ In Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 N
 
 ### Distribute shared skills
 
-`stow/codex/skills/shared/` is the source for both destinations.
+`stow/opencode/skills/shared/` is the source for both destinations.
 The export reads a Git commit and packages each skill directory in full, including references and licenses.
 The archive contains `dotfiles-shared-skills/SOURCE_COMMIT` and a skills-only plugin manifest with a version derived from that commit.
 The export requires Bash, Git, and tar.
@@ -469,9 +473,10 @@ Antigravity CLI inherits Rex's colors when **Color Scheme** is set to **terminal
 
 ## Guardrails
 
-Codex's `stow/codex/.codex/hooks.json` runs the shared scripts in `stow/codex/.codex/hooks/` to block dangerous shell commands and manual edits to generated files.
+OpenCode maintains the scripts in `stow/opencode/.config/opencode/hooks/` to block dangerous shell commands and manual edits to generated files.
 On first run on either macOS or Linux (`agentbox`), verify `hooks = true` under `[features]` in the local `~/.codex/config.toml` and review and trust the expected hooks via `/hooks`.
 
+- **Codex** runs linked copies through `stow/codex/.codex/hooks.json`.
 - **Claude Code** links to those scripts from its hooks directory.
 - **Grok Build** runs those scripts through its own shell and file edit hooks.
 - **OpenCode** runs the same checks before shell commands, file edits, writes and patches through `plugins/guardrails.js`.
@@ -505,7 +510,7 @@ Use `--no-open` for remote review.
 
 Ask Codex to use `$artifact-review` for an HTML plan, side-by-side design comparison, PR or architecture walkthrough, or document.
 The skill writes a standalone HTML file and launches the viewer from the Codex thread that will read your comments.
-The `bin` Stow package provides the command and the `codex` package provides the skill.
+The `bin` Stow package provides the command and the `opencode` package owns the skill.
 
 To try the included example from this checkout, run:
 

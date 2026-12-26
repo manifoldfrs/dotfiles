@@ -16,4 +16,4 @@ payload=$(jq -ce '
     exit 2
 }
 
-exec "$HOME/.codex/hooks/$hook" <<< "$payload"
+exec "$HOME/.config/opencode/hooks/$hook" <<< "$payload"

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-CATALOG="stow/codex/skills/shared"
+CATALOG="stow/opencode/skills/shared"
 PLUGIN="dotfiles-shared-skills"
 
 scratch="$(mktemp -d)"
