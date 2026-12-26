@@ -101,7 +101,8 @@ Read `GLOSSARY.md` when work changes the tracked-to-live configuration lifecycle
 ## Change Management Expectations
 - Update `README.md` and the relevant `docs/` guide when user-facing commands/keymaps/setup behavior changes.
 - For notable features or workflow changes, follow the project changelog process without manually editing generated changelog files.
-- Do not commit unless explicitly asked.
+- In this dotfiles repository, commit and push verified changes for the requested task unless the user says otherwise.
+  Leave unrelated changes out of the commit.
 - Do not revert unrelated local changes you did not author.
 
 ## Known Gotchas
