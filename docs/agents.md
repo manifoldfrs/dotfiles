@@ -46,7 +46,7 @@ For a single Persistent run, use `opencode run -m 'openai/gpt-6.3-astra#persiste
 Run `opencode plugin list` to check for `dotfiles.guardrails` and `dotfiles.workflow`.
 
 OpenCode discovers global and project `.agents/skills` along with its own `~/.config/opencode/skills/`.
-The local `artifact-review`, `bro-neon` and `council` skills live in `stow/opencode/skills/` and link into both OpenCode and Codex.
+The local `artifact-review` and `council` skills live in `stow/opencode/skills/` and link into both OpenCode and Codex.
 Vendor-owned plugins remain in their installers’ caches.
 Run `./scripts/link_opencode_skills.sh` after installing or updating trusted Codex plugins to link their local skill directories.
 It skips ambiguous versions and leaves the plugin cache in place.
@@ -313,7 +313,6 @@ OpenCode profile apply repoints existing Codex catalog links.
 Full Stow apply also repairs links to the retired Pi package.
 
 Use `$bro` to simplify the previous reply in the current chat.
-In OpenCode or Codex, use the standalone `$bro-neon` skill to gather context, ask Gemini 4 Neon Medium through the signed-in Antigravity CLI, and get the explanation back in the current chat.
 
 - Ownership and archive exclusions are recorded in `stow/opencode/skills/shared/.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the ownership terms.
 - `local` skills are never overwritten by sync, and `excluded` skills are never restored.

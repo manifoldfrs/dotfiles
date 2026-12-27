@@ -105,7 +105,7 @@ grep -q 'RELINK: .agents/skills/bro' "$test_root/plan"
 HOME="$primary_home" bash "$repo_dir/scripts/stow.sh" profile-apply opencode >"$test_root/primary"
 [[ ! -e "$primary_home/.codex" && ! -e "$primary_home/skills" ]]
 [[ "$primary_home/.agents/skills/bro" -ef "$repo_dir/stow/opencode/skills/shared/bro" ]]
-for path in AGENTS.md pstack-models.md hooks/block-dangerous-bash.sh hooks/block-generated-edits.sh skills/{artifact-review,bro-neon,council}/SKILL.md; do
+for path in AGENTS.md pstack-models.md hooks/block-dangerous-bash.sh hooks/block-generated-edits.sh skills/{artifact-review,council}/SKILL.md; do
     [[ -f "$primary_home/.config/opencode/$path" ]] || fail_with_log "OpenCode missing $path"
 done
 
