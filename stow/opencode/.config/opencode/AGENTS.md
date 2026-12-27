@@ -93,6 +93,8 @@ Use normal shell commands for validation, tests, package commands, and write-sid
   Use Claude Code for Opus and Fable, and Antigravity CLI for Gemini Neon.
 - In OpenCode, load `poteto-mode` for non-trivial engineering work when installed. Resolve Pstack skill references by their unprefixed names.
   Check actual tool availability before following Codex-specific instructions. Report any missing connector or native tool.
+- `deslop`: While implementing, keep a running list of the taste and design decisions the user left open.
+  In the final response, report each decision alongside the other options you considered for it.
 - In Codex, prefix Open Pstack's installed `watch-pr` path with `bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh"` to keep dependencies outside the plugin directory that Codex checks for hook trust.
 - Delegate, commit, push, open or merge a PR, or apply live configuration only with explicit user authorization. A playbook or an available tool does not authorize those actions.
 - When working on an existing pull request, the user gives standing authorization to commit and push the requested fixes or updates to that PR's head branch after verification, unless they say otherwise. Include all in-scope changes and leave unrelated local work out. This does not authorize merging, force-pushing, or deploying.
