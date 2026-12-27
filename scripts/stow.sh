@@ -8,14 +8,14 @@ set -e
 
 DOTFILES_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 STOW_DIR="$DOTFILES_DIR/stow"
-STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity claude codex opencode cursor grok)
+STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity codex opencode cursor grok)
 STOW_FLAGS=(--no-folding -v -t "$HOME" -d "$STOW_DIR")
 OS_NAME="$(uname -s)"
 BASH_LINK="$HOME/.local/bin/bash"
 AGENT_SKILLS_DIR="$STOW_DIR/opencode/skills/shared"
 OLD_CODEX_SKILLS_DIR="$STOW_DIR/codex/skills/shared"
 LEGACY_AGENT_SKILLS_DIR="$STOW_DIR/pi/skills"
-SKILL_TARGET_DIRS=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
+SKILL_TARGET_DIRS=("$HOME/.agents/skills" "$HOME/.gemini/config/skills")
 BACKED_UP_TARGETS=()
 BACKUP_PATHS=()
 CODEX_BACKUP_TARGETS=(
@@ -34,13 +34,6 @@ ANTIGRAVITY_BACKUP_TARGETS=(
     "$HOME/.gemini/config/hooks/block-generated-edits.sh"
     "$HOME/.gemini/config/plugins/global-rules/plugin.json"
     "$HOME/.gemini/config/plugins/global-rules/rules/AGENTS.md"
-)
-CLAUDE_BACKUP_TARGETS=(
-    "$HOME/.claude/AGENTS.md"
-    "$HOME/.claude/keybindings.json"
-    "$HOME/.claude/settings.json"
-    "$HOME/.claude/settings.local.json"
-    "$HOME/.claude/statusline.sh"
 )
 CURSOR_USER_DIR="$HOME/Library/Application Support/Cursor/User"
 CURSOR_BACKUP_TARGETS=(
@@ -174,20 +167,6 @@ backup_antigravity_stow_targets() {
     mkdir -p "$HOME/.gemini/config/hooks" "$HOME/.gemini/config/plugins/global-rules/rules"
 
     for target in "${ANTIGRAVITY_BACKUP_TARGETS[@]}"; do
-        backup_stow_target "$target"
-    done
-}
-
-backup_claude_stow_targets() {
-    local target
-
-    if ! has_stow_package claude; then
-        return
-    fi
-
-    mkdir -p "$HOME/.claude"
-
-    for target in "${CLAUDE_BACKUP_TARGETS[@]}"; do
         backup_stow_target "$target"
     done
 }
@@ -526,7 +505,6 @@ apply_dotfiles() {
 
     backup_bash_stow_targets
     backup_antigravity_stow_targets
-    backup_claude_stow_targets
     backup_shared_skill_targets
 
     backup_cursor_stow_targets

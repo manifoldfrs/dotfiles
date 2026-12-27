@@ -18,7 +18,6 @@ STOW_TARGETS=(
     "$HOME/.gitconfig"
     "$HOME/.gitignore_global"
     "$HOME/.config/ghostty/config"
-    "$HOME/.claude/settings.local.json"
     "$HOME/.config/nvim"
 )
 
@@ -98,7 +97,7 @@ backup_stow_target() {
 }
 
 backup_existing_stow_targets() {
-    mkdir -p "$HOME/.config/ghostty" "$HOME/.config/bash" "$HOME/.claude" "$HOME/.local/bin"
+    mkdir -p "$HOME/.config/ghostty" "$HOME/.config/bash" "$HOME/.local/bin"
 
     for target in "${STOW_TARGETS[@]}"; do
         backup_stow_target "$target"
@@ -162,7 +161,7 @@ install_global_anti_slop() {
     npm install --prefix "$runtime" --omit=dev --ignore-scripts --no-package-lock --no-audit --no-fund || warn "Global anti-slop dependency installation failed"
 }
 
-# cua-driver installs its version-matched skill itself and links it into ~/.agents/skills and ~/.claude/skills.
+# cua-driver installs its version-matched skill itself and links it into ~/.agents/skills.
 install_cua_driver_skill() {
     if ! command -v cua-driver &> /dev/null; then
         return
@@ -170,16 +169,6 @@ install_cua_driver_skill() {
 
     cua-driver telemetry disable > /dev/null 2>&1 || warn "Could not disable cua-driver telemetry"
     cua-driver skills install || warn "cua-driver skill installation failed; rerun: cua-driver skills install"
-}
-
-install_claude_code() {
-    if command -v claude &> /dev/null; then
-        info "Claude Code already installed"
-        return
-    fi
-
-    info "Installing Claude Code..."
-    (set -o pipefail; curl -fsSL https://claude.ai/install.sh | bash) || warn "Claude Code installation failed"
 }
 
 # Plannotator's installer owns its CLI and its plannotator-* skills in every agent harness.
@@ -210,16 +199,14 @@ setup_rex_agents() {
 
     info "Installing Rex's agent skill and hooks..."
     # Pass the naming choice explicitly; without it, newer Rex builds rewrite the tracked hooks to turn naming off.
-    "$rex_bin" skill setup --agent codex --agent claude --session-naming || warn "Rex agent setup failed; rerun: rex skill setup --agent codex --agent claude --session-naming"
+    "$rex_bin" skill setup --agent codex --session-naming || warn "Rex agent setup failed; rerun: rex skill setup --agent codex --session-naming"
 }
 
 main() {
     info "Bootstrapping development environment..."
     install_homebrew
     install_brewfile
-    install_claude_code
     apply_dotfiles
-    bash "$DOTFILES_DIR/mcp_setup.sh" install-claude || warn "Claude Code MCP setup failed; rerun: ./mcp_setup.sh install-claude"
     herdr plugin install plannotator/herdr-annotate --yes || warn "Rex annotation setup failed; rerun: herdr plugin install plannotator/herdr-annotate --yes"
     sync_neovim_plugins
     install_npm_globals

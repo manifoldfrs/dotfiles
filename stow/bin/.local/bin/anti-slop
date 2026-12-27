@@ -23,7 +23,7 @@ fi
 
 # Config-file ignores are relative to the global config, not the target project.
 IGNORE_FLAGS=()
-for directory in .agent .agents .claude .codex .continue .cursor .gemini .opencode .pi .roo .windsurf node_modules; do
+for directory in .agent .agents .codex .continue .cursor .gemini .opencode .pi .roo .windsurf node_modules; do
     IGNORE_FLAGS+=(--ignore-pattern "**/$directory/**")
 done
 

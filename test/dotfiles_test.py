@@ -20,13 +20,12 @@ class Profiles(unittest.TestCase):
         self.bin = self.home / "tools"
         self.bin.mkdir()
         self.env = dict(HOME=str(self.home), PATH=f"{self.bin}:{os.environ['PATH']}")
-        for tool in ("claude", "codex"):
-            self.stub(tool, 'echo "$@" >>"$HOME/called"; exit 1')
-            skill = (
-                self.home / f".{tool}/plugins/cache/open-pstack/pstack/1.0.0/skills/poteto-mode/SKILL.md"
-            )
-            skill.parent.mkdir(parents=True)
-            skill.touch()
+        self.stub("codex", 'echo "$@" >>"$HOME/called"; exit 1')
+        skill = (
+            self.home / ".codex/plugins/cache/open-pstack/pstack/1.0.0/skills/poteto-mode/SKILL.md"
+        )
+        skill.parent.mkdir(parents=True)
+        skill.touch()
         self.initial = b"""# local settings
 model = "local-model"
 model_reasoning_effort = "high"
@@ -74,7 +73,7 @@ local_text = "PRIVATE_SENTINEL"
         self.assertFalse((self.home / "called").exists())
         entry = self.home / ".local/bin/dotfiles"
         self.assertTrue(entry.samefile(CLI))
-        for dest in (".agents", ".claude", ".gemini/config"):
+        for dest in (".agents", ".gemini/config"):
             self.assertTrue((self.home / dest / "skills/pr/SKILL.md").is_file())
         self.assertTrue((self.home / ".config/nvim/lua/plugins/markdown-preview.lua").is_file())
         self.assertTrue((self.home / ".codex/bin/pstack_watch_pr.sh").is_file())
@@ -148,7 +147,6 @@ fi""",
 
     def test_doctor_reports_drift_without_secrets(self):
         self.stub("codex", "if [[ $1 == login ]]; then exit 1; fi; echo codex-cli 1.2.3")
-        self.stub("claude", "if [[ $1 == auth ]]; then echo '{\"loggedIn\":false}'; else echo 1.2.3; fi")
         self.stub("pnpm", "echo 12.2.1")
         self.stub("node", "echo v24.2.0")
         self.stub("go", "echo go version go1.19.0")

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Shared agent hook: block dangerous bash patterns.
 # Exit 2 = block with stderr shown to the agent. Exit 0 = allow.
-# Accepts Claude-style and Codex-style hook JSON payloads.
 
 set -uo pipefail
 trap 'echo "Hook error in $(basename "$0") at line $LINENO. Failing closed." >&2; exit 2' ERR

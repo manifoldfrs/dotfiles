@@ -1,7 +1,7 @@
 # AI Agent Harnesses
 
 Start with [OpenCode](#opencode-primary-harness).
-Use Codex as the GPT backup, Antigravity CLI as the Gemini backup and Claude Code for Opus and Fable.
+Use Codex as the GPT backup and Antigravity CLI as the Gemini backup.
 
 | Task | Where to start |
 | --- | --- |
@@ -20,7 +20,6 @@ See the [glossary](../GLOSSARY.md) for terms used throughout this guide.
 | --- | --- | --- | --- |
 | **OpenCode** | Primary harness | `stow/opencode/` | Owns the global rules, skill catalog, guardrail scripts and Pstack roles. |
 | **Codex** | GPT backup | `stow/codex/` | Links to OpenCode sources and keeps its native settings and plugin cache. |
-| **Claude Code** | Native Anthropic route | `stow/claude/` | Use `claude --model fable` when you want Fable. |
 | **Antigravity CLI** | Gemini backup | `stow/antigravity/` | Use `gemini-4-neon-high` for Neon. Interactive `agy` passes `--dangerously-skip-permissions`; `~/.gemini/antigravity-cli/settings.json` stays machine-local. |
 | **Grok Build** | Native xAI route | `stow/grok/` | Reads the shared agent rules and Pstack model roles. Uses the shared guardrail scripts through Grok hooks. |
 
@@ -106,7 +105,7 @@ touch "$memory_dir/opencode.off"
 Remove `opencode.off` to resume.
 To forget a note, remove its object from the JSON array while updates are paused.
 
-OpenCode child shells get the same non-secret Git editor, Claude and MCP defaults as the Mac Codex configuration.
+OpenCode child shells get the same non-secret Git editor and MCP defaults as the Mac Codex configuration.
 `scripts/harness_sync.sh` takes the OpenCode Jev version from the Codex template.
 
 ## Codex (GPT backup)
@@ -200,7 +199,7 @@ Use PostgreSQL 18 with pgvector on port 55432 and Redis on port 56379.
 For headless browser checks on Ubuntu, use Google Chrome stable with the distribution's Chrome sandbox policy.
 
 `dotfiles plan` lists missing links and template keys and shows the plugin commands that `dotfiles apply` will run.
-Apply checks the plan again, validates Stow in isolation, adds missing links and installs missing Pstack plugins through the native CLIs.
+Apply checks the plan again, validates Stow in isolation, adds missing links and installs the Pstack plugin through Codex CLI if missing.
 It leaves explicitly disabled plugins alone.
 It fills missing terminal settings, hook and code-mode flags and entire missing MCP registrations from the Codex template.
 Existing server definitions stay intact, including custom arguments and authorizations.
@@ -258,20 +257,12 @@ codex plugin marketplace add https://github.com/ericlitman/open-pstack --ref mai
 codex plugin add pstack@open-pstack
 ```
 
-Claude Code uses the native plugin from the same marketplace.
-To install it:
-
-```bash
-claude plugin marketplace add ericlitman/open-pstack --scope user
-claude plugin install pstack@open-pstack --scope user
-```
-
 In Codex, run the pstack PR watcher through `bash "${CODEX_HOME:-$HOME/.codex}/bin/pstack_watch_pr.sh" <installed-watch-pr-path> [options]`.
 The launcher keeps Bun dependencies in a versioned `open-pstack/poteto-mode` user cache so the pstack startup hook retains its trust.
 
-The [shared model sheet](../stow/opencode/.config/opencode/pstack-models.md) assigns GPT-6.2 Sol Medium and Opus 5.5 High to Arena candidate work, Architect, and Interrogate.
-GPT-6.2 Sol Medium runs as a native Codex subagent under the parent Codex session's sandbox.
-Opus 5.5 High runs in Claude Code with its writer sandbox, and the runner explicitly denies writes to shared Git state.
+The [shared model sheet](../stow/opencode/.config/opencode/pstack-models.md) assigns GPT-6.2 Sol Medium and GPT-6.3 Astra High to Arena candidate work, Architect, and Interrogate.
+Both models use the bounded Codex writer sandbox for write tasks.
+Astra also handles the hardest tasks and explains code for `how`.
 A worktree is a separate checkout and does not itself restrict filesystem access.
 
 Gemini 4 Neon High is pinned through the signed-in Antigravity CLI as `gemini-4-neon-high`.
@@ -294,8 +285,7 @@ The Bash login environment also defaults `GROK_THEME` to `tokyonight` because Gr
 Rex supplies the terminal font.
 Grok's [built-in themes](https://docs.x.ai/build/features/theming) supply its interface and syntax colors.
 
-Grok discovers shared skills from `~/.agents/skills` and picks up Pstack and user MCP registrations from Claude Code.
-Claude Code directs built-in web search and fetch to its configured MCPs through a hook scoped to Claude Code.
+Grok discovers shared skills from `~/.agents/skills`.
 Use `grok inspect` to see which rules, skills, plugins, hooks, and MCP servers a session can load.
 Use `grok mcp list-tools SERVER` to verify a connection.
 Ref and Exa use `REF_API_KEY` and `EXA_API_KEY` in Grok's launch environment.
@@ -311,14 +301,14 @@ Codex's Code Mode, app connectors, and review lifecycle hooks are specific to th
 ### Global rules
 
 OpenCode owns the canonical global rules at `stow/opencode/.config/opencode/AGENTS.md`.
-The Codex, Claude Code and Grok Build Stow packages link to that file.
+The Codex and Grok Build Stow packages link to that file.
 The Antigravity CLI Stow package exposes the same file through the `global-rules` plugin at `stow/antigravity/.gemini/config/plugins/global-rules/`.
 Reload or restart active sessions after editing them.
 
 ### Shared skill catalog
 
 Shared skills live in `stow/opencode/skills/shared/`.
-`scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by OpenCode and Codex), `~/.claude/skills/` (read by Claude Code), and `~/.gemini/config/skills/` (read by Antigravity CLI).
+`scripts/stow.sh` links each skill folder into `~/.agents/skills/` (read by OpenCode and Codex) and `~/.gemini/config/skills/` (read by Antigravity CLI).
 OpenCode profile apply repoints existing Codex catalog links.
 Full Stow apply also repairs links to the retired Pi package.
 
@@ -425,7 +415,7 @@ Set up any CLIs, runtimes, and MCP connections in the environment that executes 
 
 Check the [shared skill catalog](skills.md) for the current list.
 
-## Extensions, mods, and shared integrations
+## Extensions and shared integrations
 
 ### Jev judgments
 
@@ -433,17 +423,14 @@ Check the [shared skill catalog](skills.md) for the current list.
 - **Codex:** uses the shared `jev` skill and a Codex-owned, pinned Jev MCP registration in Code Mode.
   Fetch and screen external text in the same Code Mode call before returning it to the model.
 
-- **Claude Code:** the `jev-checks` mod runs the shared Jev logic from a generated copy within the mod.
-  Edit [`mcp/shared/jev.ts`](../mcp/shared/jev.ts), run `./scripts/harness_sync.sh`, then verify with `claude plugin test <mod folder>`.
 
 - **Antigravity CLI:** loads the shared `jev` skill from `~/.gemini/config/skills/` and the global Jev rules through the `global-rules` plugin.
   Its `Stop` hook (`stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh`) inspects the current turn transcript and requires one continuation pass when web fetches, code edits, or substantive evidence-backed summaries finish without the matching Jev check (`jev_screen`, `jev_verify`, `jev_gate`, or `jev_review`).
 
 ### X search
 
-OpenCode, Codex, Claude Code, and Antigravity CLI use the [official read-only X MCP](../mcp/README.md#configured-servers) for public post search.
+OpenCode, Codex, and Antigravity CLI use the [official read-only X MCP](../mcp/README.md#configured-servers) for public post search.
 Codex loads `X_API_AUTHORIZATION` through its header helper, so you can run `codex` directly from Fish.
-Claude Code reads the variable from its launch environment.
 Antigravity reads the header from its [machine-local MCP config](../mcp/README.md#antigravity-cli).
 See [X search in Codex](../mcp/README.md#x-search-in-codex) for the launch command and shared-server troubleshooting.
 
@@ -458,18 +445,8 @@ See [X search in Codex](../mcp/README.md#x-search-in-codex) for the launch comma
 ### Terminal colors
 
 Rex provides the Tokyo Night terminal palette.
-Codex uses the `tokyonight-frsh` theme, and Claude Code uses the `Tokyo Night` custom theme.
-Claude Code's separate Monokai syntax highlighting is disabled so code uses the custom theme's text and diff colors.
+Codex uses the `tokyonight-frsh` theme.
 Antigravity CLI inherits Rex's colors when **Color Scheme** is set to **terminal** in `/config`.
-
-### Claude Code mods
-
-- **`codemode`:** runs JavaScript tool calls in Claude Code.
-  Scripts run in a Node child under `--permission` and call tools through `$.tool.call` so hooks and permission checks still apply.
-  Test with `claude plugin test` and `node --test runner/runner.test.mjs` inside the mod folder.
-- **`bold-color`:** draws bold reply text in Tokyo Night blue.
-- **`tool-row-color`:** keeps running and folded tool rows in the main text color instead of grey.
-- **`session-relaunch`:** works with the `claude` shell wrapper to resume sessions cleanly.
 
 ## Guardrails
 
@@ -477,7 +454,6 @@ OpenCode maintains the scripts in `stow/opencode/.config/opencode/hooks/` to blo
 On first run on either macOS or Linux (`agentbox`), verify `hooks = true` under `[features]` in the local `~/.codex/config.toml` and review and trust the expected hooks via `/hooks`.
 
 - **Codex** runs linked copies through `stow/codex/.codex/hooks.json`.
-- **Claude Code** links to those scripts from its hooks directory.
 - **Grok Build** runs those scripts through its own shell and file edit hooks.
 - **OpenCode** runs the same checks before shell commands, file edits, writes and patches through `plugins/guardrails.js`.
 - **Antigravity CLI** links to those scripts through `stow/antigravity/.gemini/config/hooks.json` and the `agy-pretool-guardrail.sh` adapter, which translates Antigravity's `PreToolUse` JSON contract and fails closed on errors.
@@ -498,7 +474,7 @@ Implementation requires explicit approval.
   Drafts outside that path and Build sessions do not trigger review.
 
 - **Codex:** Plannotator reviews plans through the `Stop` hook in `stow/codex/.codex/hooks.json`.
-  Keep the Plannotator marketplace plugin disabled in Codex because its Claude Code hook manifest uses the unsupported `modules` field.
+  Keep the Plannotator marketplace plugin disabled in Codex because its hook manifest uses the unsupported `modules` field.
   On a fresh `agentbox`, install Plannotator ([Phase 8](plans/remote-agent-server.md#phase-8-harnesses-and-auth)) and set `PLANNOTATOR_REMOTE=1` ([Phase 7](plans/remote-agent-server.md#phase-7-secrets)) before relying on that `Stop` hook.
 - **Rex:** run `plannotator-tui` directly.
 

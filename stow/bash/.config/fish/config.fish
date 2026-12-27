@@ -32,7 +32,7 @@ if command -q zoxide
     zoxide init fish | source
 end
 
-for name in agy claude rexbox
+for name in agy rexbox
     function $name --inherit-variable name
         command bash -c 'source "$HOME/.config/bash/functions.bash"; "$@"' bash $name $argv
     end
@@ -41,8 +41,6 @@ end
 abbr --add pn pnpm
 abbr --add oc opencode
 abbr --add occ opencode --continue
-abbr --add cc claude
-abbr --add ccc claude --continue
 
 function __dotfiles_project_node --on-variable PWD
     if set -q DOTFILES_NODE_BIN

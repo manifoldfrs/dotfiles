@@ -1,1 +1,0 @@
-../../../opencode/.config/opencode/hooks/block-dangerous-bash.sh

@@ -16,8 +16,7 @@ copy() {
     cp "$repo_dir/$1" "$test_dir/$1"
 }
 
-for file in scripts/harness_sync.sh mcp/shared/servers.json stow/opencode/.config/opencode/opencode.json stow/codex/.codex/config.toml \
-    mcp/shared/jev.ts stow/claude/.claude/mods/jev-checks/hooks/jev-shared.ts; do
+for file in scripts/harness_sync.sh mcp/shared/servers.json stow/opencode/.config/opencode/opencode.json stow/codex/.codex/config.toml; do
     copy "$file"
 done
 sync="$test_dir/scripts/harness_sync.sh"
@@ -48,7 +47,6 @@ TOML
 # Removing a shared server removes its generated copies.
 jq 'del(.mcpServers.superlogical) | .mcpServers.jev.args = ["-y", "@jkudish/jev-mcp@fixture"] | .mcpServers.docs = {url: "https://docs.test/mcp", headers: {"x-team": "dotfiles"}, exposure: "direct"}' "$shared_mcp" > "$shared_mcp.new"
 mv "$shared_mcp.new" "$shared_mcp"
-printf '\n// changed in shared Jev\n' >> "$test_dir/mcp/shared/jev.ts"
 bash "$sync" >/dev/null
 jq -e '.mcp.servers | (has("superlogical") | not) and .docs.headers["x-team"] == "dotfiles" and .excalidraw.type == "local" and .Ref.headers["x-ref-api-key"] == "{env:REF_API_KEY}"' "$test_dir/stow/opencode/.config/opencode/opencode.json" >/dev/null || fail "OpenCode shared server sync failed"
 grep -Eq '^\[mcp_servers\.superlogical(\.|\])' "$codex" && fail "Codex kept a removed shared server"
@@ -85,7 +83,6 @@ if env -u X_API_AUTHORIZATION HOME="$test_dir/empty" "$helper" >/dev/null 2>&1; 
     fail "X helper accepted a missing token"
 fi
 grep -q '^\[hooks.state\]' "$codex" || fail "Codex lost unrelated settings"
-tail -1 "$test_dir/stow/claude/.claude/mods/jev-checks/hooks/jev-shared.ts" | grep -q 'changed in shared Jev' || fail "Claude's jev copy did not follow the shared source"
 bash "$sync" --check >/dev/null || fail "a fresh sync is not up to date"
 # tomllib needs Python 3.11; older Pythons skip only this parse check.
 if python3 -c 'import tomllib' 2>/dev/null; then
@@ -110,4 +107,4 @@ links="$home/.config/opencode/skills/codex"
 if [ "$failures" -gt 0 ]; then
     exit 1
 fi
-echo "PASS: harness sync generates OpenCode, Codex and Claude files from shared sources and keeps Codex-owned servers"
+echo "PASS: harness sync generates OpenCode and Codex files from shared sources and keeps Codex-owned servers"

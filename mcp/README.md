@@ -2,7 +2,7 @@
 
 Run the commands in this guide from the repository root.
 
-- For a new machine, [set your API keys](#api-keys), then follow the steps for [OpenCode](#opencode), [Codex](#codex), [Claude Code](#claude-code) or [Antigravity CLI](#antigravity-cli).
+- For a new machine, [set your API keys](#api-keys), then follow the steps for [OpenCode](#opencode), [Codex](#codex) or [Antigravity CLI](#antigravity-cli).
 - To check which tools are available, see [configured servers](#configured-servers), [X search](#x-search-in-codex) and [Excalidraw](#excalidraw-in-codex).
 
 ## Source of truth and sync
@@ -15,13 +15,11 @@ After changing shared servers, update each harness.
 1. Run `./scripts/harness_sync.sh` to regenerate the shared blocks in OpenCode and the Codex template.
    The isolated preflight checks that these blocks match the shared definitions.
 2. Copy the desired changes into any existing `~/.codex/config.toml` and restart Codex.
-3. Run `./mcp_setup.sh install-claude` to import shared servers, then restart Claude Code.
 
 | Harness | Config file | How it stays in sync |
 | --- | --- | --- |
 | **OpenCode** | `~/.config/opencode/opencode.json` | Stow links the tracked config. Sync preserves the local Excalidraw definition. |
 | **Codex** | Machine-local `~/.codex/config.toml` | First setup copies the tracked template. Apply desired MCP changes to existing local files explicitly. |
-| **Claude Code** | `~/.claude.json` | Machine-local registrations imported by `./mcp_setup.sh install-claude` |
 | **Antigravity CLI** | `~/.gemini/config/mcp_config.json` | Machine-local registrations managed by `agy mcp` |
 
 ## OpenCode
@@ -62,7 +60,6 @@ Never embed API keys in URLs or literal `env` tables in tracked configs.
 
 Get the app-only Bearer token from **Keys and tokens** in the [X Developer Console](https://developer.x.com).
 Include the `Bearer ` prefix in `X_API_AUTHORIZATION` and export it in `~/.config/bash/local.bash`.
-Claude Code needs the variable in its launch environment.
 Searches use the app's X API credits.
 See the [official X MCP guide](https://github.com/xdevplatform/docs/blob/main/tools/mcp.mdx) for app setup.
 
@@ -120,21 +117,6 @@ codex mcp add excalidraw \
   -- npx -y mcp-excalidraw-server@2.2.0
 ```
 
-### Claude Code
-
-After approving a live configuration change, import the servers from the tracked shared config:
-
-```bash
-./mcp_setup.sh install-claude
-claude mcp list
-```
-
-The import strips the shared `exposure` and `timeout` fields, sets `type: "stdio"` for command servers, and preserves `${ENV_VAR}` placeholders.
-Registrations are user-scoped and leave unrelated Claude account connectors untouched.
-Re-running skips identical registrations; if an existing registration differs, the import stops without overwriting it.
-Review any conflicting server before removing it with `claude mcp remove --scope user <name>` and re-running the import.
-Restart Claude Code after registering servers.
-
 ### Antigravity CLI
 
 Register the official read-only endpoint as `x`.
@@ -150,7 +132,6 @@ The `x` name lets the Jev hook recognize returned posts as external content.
 ### Migrate an existing X search setup
 
 For Codex, remove any old `[mcp_servers.xai-search]` blocks from the machine-local config and copy the `[mcp_servers.x]` blocks from the tracked template.
-For Claude Code, run `claude mcp remove --scope user xai-search` if you registered the old server, then run `./mcp_setup.sh install-claude`.
 For Antigravity, run `agy mcp remove xai-search` if you registered the old server, then follow the Antigravity setup above.
 
 Use Exa for general web search.

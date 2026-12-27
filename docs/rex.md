@@ -21,7 +21,7 @@ Rex stores [app settings](#app-settings-one-time-per-machine) separately on each
 If you skipped bootstrap or installed Rex afterward, register its agent hooks manually.
 
 ```bash
-rex skill setup --agent codex --agent claude --session-naming
+rex skill setup --agent codex --session-naming
 ```
 
 Open Neovim once so lazy.nvim installs `vim-rex-navigator`.
@@ -124,7 +124,7 @@ In the Rex app, choose **Add Remote Host…** with URL `http://100.82.139.102:72
 
 A browser sign-in started on `agentbox` redirects your Mac's browser to `http://127.0.0.1:<port>/...`, where nothing is listening on the Mac.
 The browser shows "This site can't be reached" while the login command on `agentbox` keeps waiting.
-This affects sign-in for Codex, Claude Code, and `hey auth login`.
+This affects sign-in for Codex and `hey auth login`.
 
 Finish the sign-in from the Mac with `agentbox-auth`:
 

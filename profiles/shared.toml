@@ -1,10 +1,9 @@
-packages = ["bash", "git", "rex", "nvim", "bin", "antigravity", "claude", "codex", "opencode", "grok"]
+packages = ["bash", "git", "rex", "nvim", "bin", "antigravity", "codex", "opencode", "grok"]
 tools = ["git", "stow", "jq", "rg", "fish", "nvim", "rex", "tailscale", "opencode", "codex", "bun", "node", "pnpm", "plannotator", "agent-browser"]
-optional = ["claude", "agy", "gh"]
+optional = ["agy", "gh"]
 servers = ["Ref", "exa", "jev", "chrome-devtools", "superlogical"]
-plugins = ["codex", "claude"]
 link_dirs = [
-  ".agents/skills", ".claude/skills", ".gemini/config/skills",
+  ".agents/skills", ".gemini/config/skills",
   ".codex/skills", ".codex/bin", ".codex/hooks", ".codex/themes",
   ".config/opencode", ".config/opencode/plugins", ".config/opencode/skills", ".config/opencode/hooks", ".config/opencode/bin",
   ".config/nvim/lua/plugins", ".config/rex", ".config/bash", ".config/fish", ".local/bin",

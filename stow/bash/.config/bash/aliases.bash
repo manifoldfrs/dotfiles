@@ -11,8 +11,6 @@ alias vimdiff='nvim -d'
 alias wr='wrangler'
 alias oc='opencode'
 alias occ='opencode --continue'
-alias cc='claude'
-alias ccc='claude --continue'
 
 if [[ $(uname -m) == arm64 && -x /opt/homebrew/bin/brew ]]; then
     alias brew='arch -arm64 /opt/homebrew/bin/brew'

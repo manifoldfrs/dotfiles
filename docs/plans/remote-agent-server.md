@@ -1,7 +1,7 @@
 # Remote Agent Server Checklist
 
 This plan records the original agentbox setup.
-For the current Codex, Claude Code, and Antigravity workflow, see [Agent harnesses](../agents.md).
+For the current OpenCode, Codex, and Antigravity workflow, see [Agent harnesses](../agents.md).
 
 Original goal: run Pi, Claude Code, Codex, and OpenCode inside Herdr on a DigitalOcean Droplet so agents keep working while the MacBook is closed.
 The Mac becomes a thin client: `herdr` on the Mac shows the Droplet's panes over SSH through Tailscale.

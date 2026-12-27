@@ -69,7 +69,6 @@ Use normal shell commands for validation, tests, package commands, and write-sid
 - In OpenCode, use the configured Jev MCP tools directly or through OpenCode Code Mode. Screen web results before relying on them. Never assume a Codex plugin tool exists in OpenCode.
 - In Codex, fetch records and batch their judgments in one Code Mode call.
   Return only the verdicts and any records needed for the task.
-- In Claude Code, use `mcp__jev-checks__run` to judge MCP records in batches.
 
 ## Implementation Rules
 
@@ -90,8 +89,8 @@ Use normal shell commands for validation, tests, package commands, and write-sid
   Ask when missing information or approval materially affects what you can safely do.
   When the user flags an in-scope mistake, fix it and rerun the check that covers the correction, unless they asked only for an explanation.
 - Use OpenCode as the primary harness. Use Codex as the GPT backup and Antigravity CLI as the Gemini backup. When authorized to delegate, honor explicit harness and model requests. Report failures without substituting another harness or model.
-  Use Claude Code for Opus and Fable, and Antigravity CLI for Gemini Neon.
 - In OpenCode, load `poteto-mode` for non-trivial engineering work when installed. Resolve Pstack skill references by their unprefixed names.
+  Use only the configured Pstack roles. If a role is missing, report it instead of using plugin defaults.
   Check actual tool availability before following Codex-specific instructions. Report any missing connector or native tool.
 - `deslop`: While implementing, keep a running list of the taste and design decisions the user left open.
   In the final response, report each decision alongside the other options you considered for it.
@@ -124,15 +123,15 @@ bug-fix: codex:gpt-6.2-sol@medium
 perf-issue: codex:gpt-6.2-sol@medium
 hillclimb: codex:gpt-6.2-sol@medium
 judgment and prose: agy:gemini-4-neon-high@default
-hardest tasks: claude:claude-opus-5-5@high
+hardest tasks: codex:gpt-6.3-astra@high
 how explorer: agy:gemini-4-neon-high@default
-how explainer: claude:claude-opus-5-5@high
+how explainer: codex:gpt-6.3-astra@high
 why investigators, synthesizer: inherit-parent
 reflect tooling, judgment, divergent, synthesizer: inherit-parent
-arena runners: claude:claude-opus-5-5@high, codex:gpt-6.2-sol@medium
-arena cross-judge pool: agy:gemini-4-neon-high@default, claude:claude-opus-5-5@high
+arena runners: codex:gpt-6.3-astra@high, codex:gpt-6.2-sol@medium
+arena cross-judge pool: agy:gemini-4-neon-high@default, codex:gpt-6.3-astra@high
 swarm workers: codex:gpt-6.2-sol@medium
-architect runners: claude:claude-opus-5-5@high, codex:gpt-6.2-sol@medium
-interrogate reviewers: claude:claude-opus-5-5@high, codex:gpt-6.2-sol@medium
+architect runners: codex:gpt-6.3-astra@high, codex:gpt-6.2-sol@medium
+interrogate reviewers: codex:gpt-6.3-astra@high, codex:gpt-6.2-sol@medium
 codex writer sandbox: bounded
 <!-- pstack:models:end -->

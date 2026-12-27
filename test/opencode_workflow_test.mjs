@@ -34,9 +34,14 @@ test("OpenCode scopes memory, plan reviews and Rex labels to their originating p
   })
   const env = { OTHER: "keep" }
   hooks["create.before"]({ env })
-  const settings = JSON.parse(readFileSync("stow/claude/.claude/settings.json"))
-  const { CLAUDE_CODE_PLUGIN_DIRS, ...shared } = settings.env
-  assert.deepEqual(env, { OTHER: "keep", ...shared })
+  assert.deepEqual(env, {
+    OTHER: "keep",
+    GIT_EDITOR: "true",
+    GIT_SEQUENCE_EDITOR: "true",
+    GIT_MERGE_AUTOEDIT: "no",
+    MAX_MCP_OUTPUT_TOKENS: "30000",
+    MCP_TIMEOUT: "60000",
+  })
   const event = { agent: "plan", sessionID: "root", background: [], model: { providerID: "openai" }, system: [] }
   await hooks.context(event)
   assert.match(event.system[0].text, /previous work/)
@@ -82,9 +87,11 @@ fi
     data: { on: hook, session: { root: () => "root" } },
     ui: { router: { current: () => ({ type: "session", sessionID: "root" }) } },
   })
+
   for (const sessionID of ["child", "root"]) {
     await hooks["session.renamed"]({ data: { sessionID, title: "Fix login redirect" } })
   }
+
   assert.equal(readFileSync(join(home, "renamed"), "utf8"), "session rename pane fix-login-redirect\n")
 })
 
@@ -101,25 +108,33 @@ test("OpenCode batches private project notes, recalls them across sessions and r
   const folder = join(home, ".agents/memory", directory)
   const model = { providerID: "openai", id: "gpt-6.3-astra", variant: "medium" }
   const user = { type: "user", text: "Use pnpm here." }
+
   const last = { id: "first", type: "assistant", model, finish: "stop", content: [
     { type: "reasoning", text: "hidden" }, { type: "text", text: "Confirmed pnpm. See file:///work/example/packages/web/scripts/test.js" },
   ] }
+
   const requests = []
   let text = JSON.stringify([{ topic: "Packages", note: "Use pnpm." }, { topic: "secret", note: "omitted" }])
+
   const ctx = {
     location: { directory },
     session: { context: () => [user, { type: "tool", text: "internal" }, last] },
     experimental: { generate: { text(input) {
       requests.push(input)
+
       return { text }
     } } },
   }
+
   let flush
+
   const memory = projectMemory(ctx, (callback, delay) => {
     assert.equal(delay, 90000)
     flush = callback
+
     return { unref() {} }
   })
+
   await memory.schedule("one")
   last.id = "second"
   user.text = "Keep this convention."
@@ -147,10 +162,12 @@ test("OpenCode batches private project notes, recalls them across sessions and r
   await flush()
   assert.equal(await fresh.recall(directory), updated)
   flush = undefined
+
   for (const value of ["off the record", "password: example", "no memory"]) {
     user.text = value
     await memory.schedule("private")
   }
+
   user.text = "Remember our package manager."
   last.error = "failed"
   await memory.schedule("failed")

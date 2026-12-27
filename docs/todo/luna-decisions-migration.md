@@ -84,7 +84,7 @@ Report Luna as the actual provider in diagnostics and user-facing review output.
   Record each caller's entry point, credential owner, input data, expected action, and behavior when the provider cannot answer.
   Mark archived Pi and OpenCode setup, historical docs, and stored judgment records as historical.
 - [ ] Check actual registrations on the Mac, `agentbox`, and any other host that runs the shared config.
-  Inventory Codex in Rex, Codex desktop and Cloud, Claude Code, Antigravity CLI, Grok Build, ChatGPT Work, and Dots.
+  Inventory Codex in Rex, Codex desktop and Cloud, Antigravity CLI, Grok Build, ChatGPT Work, and Dots.
   Record which checks each can call and which hooks actually run.
 - [ ] Capture a small labeled baseline for every callable tool.
   Include clean and suspicious external text, supported and unsupported claims, incomplete patches, borderline review results, and the existing unavailable-provider behavior.
@@ -117,8 +117,6 @@ Report Luna as the actual provider in diagnostics and user-facing review output.
 ## 3. Switch the personal agent stack
 
 Codex pins 0.15.0 in both the template and live config, while the shared server registry uses an unversioned package.
-The [Claude caller](../../stow/claude/.claude/mods/jev-checks/hooks/mcp.ts) calls server `jev` by name and parses JSON text.
-Its shared code uses screen, verify, audit, classify and rerank, including edit-scope checks and batched records.
 The Antigravity hook matches server and tool names in transcripts.
 Changing names can trigger a repeat check even after a valid answer.
 Test both registrations with the same pinned build and check the separately enabled TypeSafe skill for direct calls.
@@ -127,13 +125,12 @@ Test both registrations with the same pinned build and check the separately enab
   Preserve Code Mode exposure, approval settings, and fetch-and-screen ordering.
   Update the [global rules](../../stow/opencode/.config/opencode/AGENTS.md), [Jev skill](../../stow/opencode/skills/shared/jev/SKILL.md), and [decision-models skill](../../stow/opencode/skills/shared/decision-models/SKILL.md) for the Luna-backed tool contract.
   Keep exact lookups, permissions, and action policy in code.
-- [ ] Review the [Claude Code hook source](../../mcp/shared/jev.ts) and [Antigravity Stop hook](../../stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh) against the new results.
+- [ ] Review the [Antigravity Stop hook](../../stow/antigravity/.gemini/config/hooks/agy-jev-stop.sh) against the new results.
   Regenerate managed copies through `scripts/harness_sync.sh` if their canonical sources change.
   Run `./scripts/harness_sync.sh --check`, `./scripts/validate-dotfiles.sh`, and `bash test/run_tests.sh`.
   Syntax-check each changed shell script with `bash -n`.
 - [ ] Apply the smallest live changes after approval and restart clients where required.
-  Verify a real Luna call in each fresh client session, including Grok's inherited MCP registration.
-  In Claude Code, exercise the `jev-checks` mod.
+  Verify a real Luna call in each fresh client session, including Grok's MCP registration.
   In Antigravity, observe the Stop hook request a missing check and accept a completed one.
   Repeat the checks on `agentbox` and other active remote hosts. [Harness guide](../agents.md#jev-judgments)
 - [ ] Republish the shared skill bundle for ChatGPT Work and Codex Cloud.

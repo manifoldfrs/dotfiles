@@ -18,7 +18,7 @@ For example, editing `~/.config/nvim/init.lua` changes `stow/nvim/.config/nvim/i
 
 ### New Mac
 
-Install [Rex](https://www.superlogical.com/rex/docs/installation) from the DMG first so bootstrap can register its Codex and Claude Code hooks.
+Install [Rex](https://www.superlogical.com/rex/docs/installation) from the DMG first so bootstrap can register its Codex hooks.
 Use HTTPS to clone before you have GitHub SSH keys.
 
 ```bash
@@ -27,13 +27,13 @@ cd ~/code/personal/dotfiles
 ./scripts/bootstrap.sh
 ```
 
-Bootstrap installs Homebrew packages and casks, global npm tools, Claude Code, the `anti-slop` runtime and Plannotator.
-It backs up known conflicts, applies the Stow packages, registers Claude Code’s MCP servers, installs Herdr annotations and restores Neovim plugins from `lazy-lock.json`.
+Bootstrap installs Homebrew packages and casks, global npm tools, the `anti-slop` runtime and Plannotator.
+It backs up known conflicts, applies the Stow packages, installs Herdr annotations and restores Neovim plugins from `lazy-lock.json`.
 
 1. Quit Rex and run `./scripts/rex_prefs.sh load` from another terminal.
    If you installed Rex after bootstrap, follow [Rex local setup](docs/rex.md#local-setup) to register the hooks.
 2. [Set your API keys](#local-api-keys) and open a new Bash login pane.
-3. Sign in to Codex, Claude Code and Antigravity.
+3. Sign in to Codex and Antigravity.
    Review the Codex hooks with `/hooks`.
 4. Follow the [macOS preferences checklist](docs/macos-preferences.md).
 
@@ -50,7 +50,7 @@ apt update && apt install -y git stow jq ripgrep
 ```
 
 Switch to **frshbb** before cloning.
-Keep this path because Claude Code plugins and the Rex server setup use it.
+Keep this path because the Rex server setup uses it.
 
 ```bash
 git clone https://github.com/manifoldfrs/dotfiles.git ~/code/personal/dotfiles
@@ -63,9 +63,8 @@ The preview may flag Ubuntu’s default `~/.bashrc`.
 Apply backs it up and links `~/.local/bin/bash` to `/bin/bash`.
 
 1. [Set your API keys](#local-api-keys) and run `exec bash --login`.
-2. Follow [phases 5 through 8](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) for Linuxbrew, tools and agent sign-in.
-   Skip the clone and Stow commands in phase 6.
-   For Fish, run `brew install fish` as `frshbb` after phase 5.
+2. Follow [phase 5](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) for Linuxbrew and run `brew install fish` as `frshbb`.
+   Use the [agent guide](docs/agents.md#opencode-primary-harness) for OpenCode and [phase 8](docs/plans/remote-agent-server.md#phase-8-harnesses-and-auth) for Codex device login and sandbox setup only.
 3. Follow the [Rex server guide](docs/rex.md#remote-server-on-agentbox) for root setup and `agentbox-auth`.
 
 ### Local API keys
@@ -173,7 +172,6 @@ stow/                     Stow packages, each mirroring $HOME
   bin/                    ~/.local/bin helpers (anti-slop, artifact-review, rex-annotate, agentbox-auth, spotify-visualizer)
   opencode/               Primary harness, global rules, shared skills, guardrails, Pstack roles and MCP servers
   codex/                  GPT backup config, theme, native hooks and links to OpenCode
-  claude/                 Standalone Claude Code settings and mods; links rules and hooks to opencode/
   antigravity/            Antigravity global-rules plugin, PreToolUse guardrails, and Jev Stop hook; links rules and scripts to opencode/
   cursor/                 Cursor settings, keybindings, tasks (Library/Application Support/Cursor/User)
   grok/                   Grok Build settings and hooks
@@ -188,7 +186,7 @@ scripts/
   update_agent_skills.sh  Check or sync the shared skill catalog
   skill_catalog.sh        Generate docs/skills.md
   distribute_agent_skills.sh  Export shared skills and install them for Work or Cloud
-  harness_sync.sh         Generate Codex MCP registrations and the Claude Jev mod copy
+  harness_sync.sh         Generate OpenCode and Codex MCP registrations
   rex_server_setup.sh     Root-only Rex login server setup for agentbox
   rex_prefs.sh            Save, load, or watch Rex app settings
 rex/                      Tracked Rex app settings (not stowed)
@@ -206,7 +204,7 @@ npm-global-packages.txt   Global npm packages (@openai/codex, vercel, tree-sitte
 Rex is the default terminal, Fish is the interactive shell and Bash runs scripts.
 Use [Neovim](#neovim) or [Cursor](#cursor) for editing.
 
-Rex, Neovim, OpenCode, Codex, Claude Code, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
+Rex, Neovim, OpenCode, Codex, Antigravity CLI, Grok Build, and Ghostty use **Tokyo Night** colors.
 Antigravity CLI inherits the Rex palette with its **Terminal** color scheme.
 The terminal font is **MonoLisaCode 14 pt** where the app allows it.
 Rex is the exception because its theme and font live in app settings rather than `init.lua` (see [docs/rex.md](docs/rex.md#app-settings-one-time-per-machine)).
@@ -276,7 +274,7 @@ Leaving the checkout in Fish restores the previous Node search path.
 
 - **Prompt:** Tokyo Night colors, short path, Git branch or detached commit, clock, and non-zero exit code only (no username or hostname).
 - **Navigation & history:** `Ctrl-T` opens FZF file search, `Ctrl-R` and `Ctrl-F` search Atuin history in FZF (`Ctrl-D` filters to the current directory), Up Arrow uses native Fish history, and `z` uses zoxide.
-- **Wrappers:** `claude` resumes sessions through its Bash wrapper, `agy` passes `--dangerously-skip-permissions` for interactive sessions (unless a subcommand, `--mode`, or `--sandbox` is given), and `rexbox` calls the shared Bash function.
+- **Wrappers:** `agy` passes `--dangerously-skip-permissions` for interactive sessions (unless a subcommand, `--mode`, or `--sandbox` is given), and `rexbox` calls the shared Bash function.
 - **Local overrides:** put environment variables in untracked `~/.config/bash/local.bash` and Fish-specific tweaks in `~/.config/fish/conf.d/`.
   On an existing Mac or `agentbox` without Fish, run `brew install fish`, restow, and open a new login pane.
 
@@ -346,7 +344,7 @@ See [AGENTS.md](AGENTS.md) for validation requirements.
 ### Stow reports conflicts
 
 1. Run `./scripts/stow.sh dry-run` and inspect the paths.
-   Apply backs up known Bash, Codex, Claude Code, Cursor and shared skill conflicts.
+   Apply backs up known Bash, Codex, Cursor and shared skill conflicts.
    The wrapper checks some paths, including `~/.local/bin/bash`, only during apply.
 2. Check the exact file with a command like `readlink ~/.config/nvim/init.lua`.
    Stow uses `--no-folding`, so ordinary parent directories are expected.

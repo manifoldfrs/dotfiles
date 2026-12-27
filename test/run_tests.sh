@@ -40,7 +40,6 @@ bash test/agent_skills_sync_test.sh "$DOTFILES_DIR"
 bash test/agent_skills_distribution_test.sh "$DOTFILES_DIR"
 bash test/harness_sync_test.sh "$DOTFILES_DIR"
 bash test/agent_guardrails_test.sh "$DOTFILES_DIR"
-bash test/claude_mcp_setup_test.sh
 
 # Test 2: portable Git config
 echo "[TEST 2] Checking .gitconfig for forced SSH rewrites..."
@@ -48,22 +47,15 @@ echo "[TEST 2] Checking .gitconfig for forced SSH rewrites..."
 ! grep -E '^\s*sshCommand\s*=' stow/git/.gitconfig || fail ".gitconfig has an active sshCommand"
 pass "No active SSH rewrite in .gitconfig"
 
-# Test 2b: Claude artifacts stay enabled
-echo "[TEST 2b] Checking Claude settings keep artifacts enabled..."
-grep -Eq '"enableArtifact"[[:space:]]*:[[:space:]]*true' stow/claude/.claude/settings.json \
-    || fail "stow/claude/.claude/settings.json must set \"enableArtifact\": true"
-pass "Claude artifacts are enabled"
-
 # Test 3: default Stow profile
 echo "[TEST 3] Testing default Bash Stow profile..."
 STOW_TEST_HOME="$(mktemp -d)"
 STOW_TEST_BIN="$(mktemp -d)"
-mkdir -p "$STOW_TEST_HOME/.agents/skills/bro" "$STOW_TEST_HOME/.claude/skills/bro" "$STOW_TEST_HOME/.local/bin"
+mkdir -p "$STOW_TEST_HOME/.agents/skills/bro" "$STOW_TEST_HOME/.local/bin"
 touch "$STOW_TEST_HOME/.agents/skills/bro/SKILL.md"
-ln -s "$DOTFILES_DIR/stow/agents/.agents/skills/anti-slop" "$STOW_TEST_HOME/.claude/skills/anti-slop"
+ln -s "$DOTFILES_DIR/stow/agents/.agents/skills/anti-slop" "$STOW_TEST_HOME/.agents/skills/anti-slop"
 ln -s "$DOTFILES_DIR/stow/pi/skills/deleted-skill" "$STOW_TEST_HOME/.agents/skills/deleted-skill"
 printf '%s\n' '# existing Bash config' >"$STOW_TEST_HOME/.bashrc"
-printf '%s\n' '{}' >"$STOW_TEST_HOME/.claude/settings.json"
 mkdir -p "$STOW_TEST_HOME/.pi/agent"
 printf '%s\n' '{}' >"$STOW_TEST_HOME/.pi/agent/mcp.json"
 ln -s "$(command -v stow)" "$STOW_TEST_BIN/stow"
@@ -85,8 +77,6 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && [ -L "$STOW_TEST_HOME/.config/rex/init.lua" ] \
     && [ ! -L "$DOTFILES_DIR/stow/opencode/.config/opencode/AGENTS.md" ] \
     && [ -f "$DOTFILES_DIR/stow/opencode/.config/opencode/AGENTS.md" ] \
-    && [ -L "$DOTFILES_DIR/stow/claude/.claude/AGENTS.md" ] \
-    && cmp "$STOW_TEST_HOME/.codex/AGENTS.md" "$STOW_TEST_HOME/.claude/AGENTS.md" \
     && [ ! -L "$STOW_TEST_HOME/.grok/config.toml" ] \
     && cmp "$STOW_TEST_HOME/.grok/config.toml" "$DOTFILES_DIR/stow/grok/.grok/config.toml" \
     && cmp "$STOW_TEST_HOME/.grok/AGENTS.md" "$STOW_TEST_HOME/.codex/AGENTS.md" \
@@ -100,9 +90,6 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && [ "$STOW_TEST_HOME/.config/opencode/plugins/workflow/server.js" -ef "$DOTFILES_DIR/scripts/opencode/server.js" ] \
     && [ "$STOW_TEST_HOME/.config/opencode/plugins/workflow/tui.js" -ef "$DOTFILES_DIR/scripts/opencode/tui.js" ] \
     && [ ! -L "$DOTFILES_DIR/stow/opencode/.config/opencode/hooks/block-dangerous-bash.sh" ] \
-    && [ -L "$DOTFILES_DIR/stow/claude/.claude/hooks/block-dangerous-bash.sh" ] \
-    && [ "$STOW_TEST_HOME/.claude/hooks/block-dangerous-bash.sh" -ef "$STOW_TEST_HOME/.codex/hooks/block-dangerous-bash.sh" ] \
-    && [ "$STOW_TEST_HOME/.claude/hooks/block-generated-edits.sh" -ef "$STOW_TEST_HOME/.codex/hooks/block-generated-edits.sh" ] \
     && [ -L "$STOW_TEST_HOME/.gemini/config/hooks.json" ] \
     && [ -L "$STOW_TEST_HOME/.gemini/config/hooks/agy-jev-stop.sh" ] \
     && [ -L "$STOW_TEST_HOME/.gemini/config/hooks/agy-pretool-guardrail.sh" ] \
@@ -114,15 +101,10 @@ if HOME="$STOW_TEST_HOME" PATH="$STOW_TEST_BIN:/usr/bin:/bin:/usr/sbin:/sbin" ./
     && cmp "$STOW_TEST_HOME/.codex/AGENTS.md" "$STOW_TEST_HOME/.gemini/config/plugins/global-rules/rules/AGENTS.md" \
     && [ -L "$STOW_TEST_HOME/.gemini/config/skills/jev" ] \
     && [ "$(readlink "$STOW_TEST_HOME/.gemini/config/skills/jev")" = "$DOTFILES_DIR/stow/opencode/skills/shared/jev" ] \
-    && [ ! -L "$STOW_TEST_HOME/.claude/skills/frontend-design/SKILL.md" ] \
-    && [ -L "$STOW_TEST_HOME/.claude/keybindings.json" ] \
-    && [ ! -e "$STOW_TEST_HOME/.claude/mcp.json" ] \
     && [ ! -e "$STOW_TEST_HOME/skills" ] \
     && [ ! -e "$STOW_TEST_HOME/mcp.json" ] \
-    && find "$STOW_TEST_HOME/.claude" -maxdepth 1 -name 'settings.json.backup.*' | grep -q . \
     && [ -L "$STOW_TEST_HOME/.agents/skills/frontend-design" ] \
-    && [ -L "$STOW_TEST_HOME/.claude/skills/frontend-design" ] \
-    && [ "$(readlink "$STOW_TEST_HOME/.claude/skills/anti-slop")" = "$DOTFILES_DIR/stow/opencode/skills/shared/anti-slop" ] \
+    && [ "$(readlink "$STOW_TEST_HOME/.agents/skills/anti-slop")" = "$DOTFILES_DIR/stow/opencode/skills/shared/anti-slop" ] \
     && [ ! -L "$STOW_TEST_HOME/.agents/skills/deleted-skill" ] \
     && [ ! -e "$STOW_TEST_HOME/AGENTS.md" ]; then
     pass "Default Bash Stow profile is idempotent"

@@ -16,7 +16,7 @@ printf '#!/bin/bash\necho project\n' >"$node_bin/node"
 printf '#!/bin/bash\necho default\n' >"$root/default/node"
 chmod +x "$node_bin/node" "$root/default/node"
 export PATH="$root/default:$PATH"
-unset DOTFILES_NODE_BIN
+unset DOTFILES_NODE_BIN NVM_DIR PNPM_HOME
 cd "$project/src"
 bash --noprofile --norc -ec '
     source "$HOME/.bashrc"

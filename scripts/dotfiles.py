@@ -67,23 +67,13 @@ def stow_plan(packages):
     return sorted(re.findall(r"^(?:RE)?LINK: (.+?) => ", output, re.MULTILINE))
 
 
-def plugin_plan(app, config, report):
-    base = HOME / f".{app}"
-    if app == "codex":
-        enabled = config.get("plugins", {}).get(PSTACK, {}).get("enabled")
-        source = base / ".tmp/marketplaces/open-pstack"
-        add = ["codex", "plugin", "marketplace", "add", MARKET, "--ref", "main"]
-        install = ["codex", "plugin", "add", PSTACK]
-    else:
-        settings = base / "settings.json"
-        if not settings.exists():
-            settings = ROOT / "stow/claude/.claude/settings.json"
-        data = json.loads(settings.read_text())
-        enabled = data.get("enabledPlugins", {}).get(PSTACK)
-        source = base / "plugins/marketplaces/open-pstack"
-        add = ["claude", "plugin", "marketplace", "add", "ericlitman/open-pstack", "--scope", "user"]
-        install = ["claude", "plugin", "install", PSTACK, "--scope", "user"]
-    label = f"{app}.pstack"
+def plugin_plan(config, report):
+    base = HOME / ".codex"
+    enabled = config.get("plugins", {}).get(PSTACK, {}).get("enabled")
+    source = base / ".tmp/marketplaces/open-pstack"
+    add = ["codex", "plugin", "marketplace", "add", MARKET, "--ref", "main"]
+    install = ["codex", "plugin", "add", PSTACK]
+    label = "codex.pstack"
     cache = base / "plugins/cache/open-pstack/pstack"
     versions = sorted(
         p.parents[2].name
@@ -96,8 +86,8 @@ def plugin_plan(app, config, report):
     if versions and enabled:
         report[label] = ["PASS", ", ".join(versions)]
         return []
-    if not shutil.which(app):
-        report[label] = ["WARN", f"install {app} first"]
+    if not shutil.which("codex"):
+        report[label] = ["WARN", "install codex first"]
         return []
     return [install] if source.is_dir() else [add, install]
 
@@ -270,12 +260,6 @@ def diagnose(profile, config, report, project):
     for tool, value in versions.items():
         level = "WARN" if tool in profile["optional"] else "FAIL"
         report[tool] = ["PASS", value] if value else [level, "missing or unresponsive"]
-    if versions["claude"]:
-        auth = probe("claude", "auth", "status", "--json")
-        logged_in = auth and json.loads(auth).get("loggedIn")
-        report["claude.login"] = (
-            ["PASS", "signed in"] if logged_in else ["WARN", "check claude auth status"]
-        )
     if probe("rex", "config", "check", HOME / ".config/rex/init.lua"):
         report["rex.config"] = ["PASS", "valid"]
     else:
@@ -305,9 +289,7 @@ def local(action, project):
     for key in overrides:
         report[f"config.{key}"] = ["LOCAL", "preserve override"]
     current = tomllib.loads(before.decode()) if before else {}
-    commands = []
-    for app in profile["plugins"]:
-        commands.extend(plugin_plan(app, current, report))
+    commands = plugin_plan(current, report)
     for command in commands:
         report[shlex.join(command)] = ["ADD", "plugin command"]
     if action == "apply" and (links or additions or commands):

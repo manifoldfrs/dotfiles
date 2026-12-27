@@ -29,7 +29,7 @@ jobs:
       - name: Verify Bash Stow layout
         run: |
           tmp_home="$(mktemp -d)"
-          stow --no-folding -R -t "$tmp_home" -d stow bash git ghostty nvim bin antigravity claude codex opencode
+          stow --no-folding -R -t "$tmp_home" -d stow bash git ghostty nvim bin antigravity codex opencode
           test -L "$tmp_home/.bashrc"
           test -L "$tmp_home/.inputrc"
           test -L "$tmp_home/.config/bash/environment.bash"
@@ -41,9 +41,6 @@ jobs:
           cmp "$tmp_home/.config/opencode/AGENTS.md" "$tmp_home/.codex/AGENTS.md"
           test -L "$tmp_home/.gemini/config/hooks.json"
           test -L "$tmp_home/.gemini/config/hooks/agy-pretool-guardrail.sh"
-          test -L "$tmp_home/.claude/settings.json"
-          test -L "$tmp_home/.claude/AGENTS.md"
-          test ! -e "$tmp_home/.claude/skills"
           test -L "$tmp_home/.codex/hooks/block-dangerous-bash.sh"
           test ! -e "$tmp_home/AGENTS.md"
           echo "STOW_TEST_HOME=$tmp_home" >> "$GITHUB_ENV"
