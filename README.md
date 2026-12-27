@@ -296,7 +296,7 @@ Run `codex -a on-request -s workspace-write` for one session with on-request app
 | Task | Guide |
 | --- | --- |
 | Resume work | [Session picker and resume commands](docs/agents.md#resuming-sessions) |
-| Get a second opinion | [Council](docs/agents.md#council) and [Pstack workflows and PR watcher](docs/agents.md#pstack-workflows) |
+| Get a second opinion | [Council with Astra and Gemini Neon](docs/agents.md#council) and [Pstack workflows and PR watcher](docs/agents.md#pstack-workflows) |
 | Choose a model or CLI | [Harness roles](docs/agents.md#harness-roles) and [Grok Build](docs/agents.md#grok-build) |
 | Update or regenerate shared skills | [Skill catalog and maintenance commands](docs/agents.md#shared-skill-catalog) |
 | Draw diagrams | [Excalidraw in Codex](mcp/README.md#excalidraw-in-codex) |

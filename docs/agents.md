@@ -20,7 +20,7 @@ See the [glossary](../GLOSSARY.md) for terms used throughout this guide.
 | --- | --- | --- | --- |
 | **OpenCode** | Primary harness | `stow/opencode/` | Owns the global rules, skill catalog, guardrail scripts and Pstack roles. |
 | **Codex** | GPT backup | `stow/codex/` | Links to OpenCode sources and keeps its native settings and plugin cache. |
-| **Claude Code** | Native Anthropic route | `stow/claude/` | Runs Opus in Council. Use `claude --model fable` when you want Fable. |
+| **Claude Code** | Native Anthropic route | `stow/claude/` | Use `claude --model fable` when you want Fable. |
 | **Antigravity CLI** | Gemini backup | `stow/antigravity/` | Use `gemini-4-neon-high` for Neon. Interactive `agy` passes `--dangerously-skip-permissions`; `~/.gemini/antigravity-cli/settings.json` stays machine-local. |
 | **Grok Build** | Native xAI route | `stow/grok/` | Reads the shared agent rules and Pstack model roles. Uses the shared guardrail scripts through Grok hooks. |
 
@@ -238,9 +238,9 @@ If you expect a context reset or want to hand off an unfinished task, ask for a 
 
 ### Council
 
-Run `$council <review scope>` in Codex to ask Claude Code, Codex CLI, and Antigravity CLI for independent reviews of the same brief.
-Council selects `claude-opus-5-5` at high effort, `gpt-6.3-astra` at high effort, and `gemini-4-neon-high` at high effort.
-Use your existing sign-ins in the three CLIs, and check `agy models` for the exact Neon model.
+Run `$council <review scope>` in OpenCode or Codex for independent reviews of the same brief.
+Council runs only `gpt-6.3-astra` through Codex CLI and `gemini-4-neon-high` through Antigravity CLI, both at high effort.
+Use your existing sign-ins in both CLIs and check `agy models` for the exact Neon model.
 Google documents [consumer-plan limits on using Antigravity from other agents](https://antigravity.google/docs/faq/).
 Prefix the arguments with a minimum score (for example, `$council 9.5 review this diff`) to require that score from every reviewer.
 Council repeats the review after authorized fixes.
