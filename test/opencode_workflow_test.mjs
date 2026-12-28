@@ -5,8 +5,46 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { projectMemory } from "../scripts/opencode/memory.js"
+import { watchSkillCommands } from "../scripts/opencode/skill-commands.js"
 import server from "../stow/opencode/.config/opencode/plugins/workflow/server.js"
 import tui from "../stow/opencode/.config/opencode/plugins/workflow/tui.js"
+
+test("OpenCode exposes skills as slash commands and preserves existing commands and prompt attachments", async () => {
+  const location = { directory: "/demo" }
+  const skills = [{ id: "review" }, { id: "bro", description: "Simplify" }]
+  const prompts = []
+  const commands = []
+
+  async function* subscribe() {
+    yield { location, type: "model.updated" }
+    assert.deepEqual(commands.map(command => command.name), ["bro"])
+    const prompt = { text: "explain $HOME /tmp", files: [{ path: "demo" }], skills: [{ id: "other" }] }
+    await commands[0].execute({ sessionID: "root", delivery: "queue", prompt })
+    assert.deepEqual(prompts, [{
+      ...prompt, sessionID: "root", delivery: "queue", skills: [{ id: "bro" }, { id: "other" }],
+    }])
+    yield { location, type: "command.updated" }
+    assert.deepEqual(commands.map(command => command.name), ["bro"])
+    skills.splice(0, skills.length, { id: "arena" })
+    yield { location, type: "skill.updated" }
+  }
+
+  await watchSkillCommands({
+    location,
+    event: { subscribe },
+    command: {
+      list: () => ({ data: [{ name: "review" }] }),
+      transform(callback) {
+        callback({ add: command => commands.push(command) })
+
+        return { dispose: () => commands.splice(0) }
+      },
+    },
+    skill: { list: () => ({ data: skills }) },
+    session: { prompt: data => prompts.push(data) },
+  })
+  assert.deepEqual(commands.map(command => command.name), ["arena"])
+})
 
 test("OpenCode scopes memory, plan reviews and Rex labels to their originating project and session", async t => {
   const home = realpathSync(mkdtempSync(join(tmpdir(), "workflow-")))
@@ -30,6 +68,7 @@ test("OpenCode scopes memory, plan reviews and Rex labels to their originating p
   const get = ({ sessionID }) => sessionID === "child" ? { parentID: "root" } : {}
   await server.setup({
     location: { directory }, shell: { hook }, tool: { hook },
+    event: { subscribe: () => [] },
     session: { hook, get, context: () => [], synthetic: data => results.push(data) },
   })
   const env = { OTHER: "keep" }

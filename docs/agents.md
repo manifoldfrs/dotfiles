@@ -36,7 +36,10 @@ Check [MCP setup](../mcp/README.md#opencode) separately.
 Start with `oc` (`opencode`) or resume with `occ` (`opencode --continue`) in a new shell.
 The default is GPT-6.3 Astra Fast.
 The [CLI settings](../stow/opencode/.config/opencode/cli.json) select Tokyo Night in dark mode and show the usage footer in Mini.
-Press `$` in the prompt to search for a skill, or paste text like `$HOME` to enter a literal dollar sign.
+Type `/` at the start of a prompt to search commands and skills together.
+For example, select `/architect` and type your request after it.
+The [workflow plugin](../scripts/opencode/skill-commands.js) attaches the skill to your prompt and keeps existing command names.
+For a name collision such as `/review`, use `/skills` to select the skill.
 The full interface uses a compact transcript and hides the session tabs and sidebar at all terminal widths.
 Use `Ctrl-T` to cycle reasoning levels.
 Interactive sessions start in `Build auto` and automatically approve ordinary permission requests, including file access and shell commands.
@@ -237,16 +240,16 @@ If you expect a context reset or want to hand off an unfinished task, ask for a 
 
 ### Council
 
-Run `$council <review scope>` in OpenCode or Codex for independent reviews of the same brief.
+Run `/council <review scope>` in OpenCode or `$council <review scope>` in Codex for independent reviews of the same brief.
 Council runs only `gpt-6.3-astra` through Codex CLI and `gemini-4-neon-high` through Antigravity CLI, both at high effort.
 Use your existing sign-ins in both CLIs and check `agy models` for the exact Neon model.
 Google documents [consumer-plan limits on using Antigravity from other agents](https://antigravity.google/docs/faq/).
-Prefix the arguments with a minimum score (for example, `$council 9.5 review this diff`) to require that score from every reviewer.
+Prefix the arguments with a minimum score (for example, `/council 9.5 review this diff` in OpenCode) to require that score from every reviewer.
 Council repeats the review after authorized fixes.
 
 ### Pstack workflows
 
-In OpenCode, press `$` and select `poteto-mode` or another linked skill by name.
+In OpenCode, type `/poteto-mode` or select another linked skill from the `/` menu.
 See the [Open Pstack skill catalog](pstack-skills.md) for the installed skills and their descriptions.
 
 [Open Pstack](https://github.com/ericlitman/open-pstack) provides Poteto Mode, Arena, and Interrogate as a native Codex plugin.
@@ -312,7 +315,7 @@ Shared skills live in `stow/opencode/skills/shared/`.
 OpenCode profile apply repoints existing Codex catalog links.
 Full Stow apply also repairs links to the retired Pi package.
 
-Use `$bro` to simplify the previous reply in the current chat.
+Use `/bro` in OpenCode or `$bro` in Codex to simplify the previous reply in the current chat.
 
 - Ownership and archive exclusions are recorded in `stow/opencode/skills/shared/.skill-sources.tsv`; see [GLOSSARY.md](../GLOSSARY.md) for the ownership terms.
 - `local` skills are never overwritten by sync, and `excluded` skills are never restored.

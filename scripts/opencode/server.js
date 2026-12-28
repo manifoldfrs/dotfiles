@@ -4,6 +4,7 @@ import { homedir } from "node:os"
 import { join, resolve } from "node:path"
 import { promisify } from "node:util"
 import { projectMemory, projectRoot } from "./memory.js"
+import { watchSkillCommands } from "./skill-commands.js"
 
 const run = promisify(execFile)
 
@@ -50,6 +51,11 @@ export default {
     const memory = projectMemory(ctx)
     const pending = new Set()
     const planPath = id => join(homedir(), ".opencode/plan", id + ".md")
+    const controller = new AbortController()
+
+    watchSkillCommands(ctx, controller.signal).catch(error => {
+      if (!controller.signal.aborted) console.warn("OpenCode skill commands unavailable.", error)
+    })
     await ctx.shell.hook("create.before", ({ env }) => { Object.assign(env, environment) })
     await ctx.session.hook("context", async ({ sessionID, model, agent, system }) => {
       if ((await ctx.session.get({ sessionID })).parentID) return
@@ -101,5 +107,7 @@ export default {
 
       await ctx.session.synthetic({ sessionID, description: "Plannotator review", text })
     })
+
+    return () => controller.abort()
   },
 }

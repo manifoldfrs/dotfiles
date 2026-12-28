@@ -1,6 +1,6 @@
 # Open Pstack skills
 
-Use the unprefixed skill names below in OpenCode’s `$` picker.
+Use the unprefixed skill names below in OpenCode’s `/` menu.
 Local definitions are linked at `~/.config/opencode/skills/codex/<name>/SKILL.md`.
 For example, select `architect` in OpenCode or invoke `$pstack:architect` in Codex.
 The descriptions summarize Open Pstack 1.21.0.
