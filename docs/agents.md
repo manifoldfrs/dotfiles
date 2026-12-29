@@ -80,9 +80,9 @@ Press `Ctrl+O` to see recent sessions and projects together.
 This view doesn't show pin status.
 
 - Press `Ctrl+F` to pin or unpin the highlighted session.
+  The workflow plugin shows **Session pinned** or **Session unpinned** for two seconds.
   Look for the **Pinned** heading above the session.
   Unpinning returns it to its date group.
-  The `pin/unpin` hint stays the same in both states.
 - Press `Ctrl+A` to switch between the current directory and all projects.
   In Rex, press `Ctrl+A` twice because Rex uses the first press as its prefix.
 
