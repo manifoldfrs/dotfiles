@@ -1,7 +1,7 @@
 export function inlineSkills(text, ids) {
   const mentions = []
   const available = new Set(ids)
-  const tokens = /```[\s\S]*?(?:```|$)|`[^`\n]*`?|(?<=\s)\/([\w.-]+?)(?=[.,!?;:]?(?:\s|$))/g
+  const tokens = /```[\s\S]*?(?:```|$)|`[^`\n]*`?|(?<!\S)\/([\w.-]+?)(?=[.,!?;:]?(?:\s|$))/g
 
   for (const { index, 1: id } of text.matchAll(tokens)) {
     if (available.delete(id)) mentions.push({ id, index })
@@ -38,7 +38,10 @@ function markSkills(ctx, input) {
     if (attached.has(id)) continue
     const start = input.editBuffer.stringIndexToCellOffset(index)
     const mention = { start, end: start + id.length + 1, text: "/" + id }
-    const data = { inlineSkill: true, skill: { id, mention } }
+    // The slash command already handles the leading skill and any command name collision.
+    const data = { inlineSkill: true }
+
+    if (index > 0) data.skill = { id, mention }
     marks.create({ start, end: mention.end, typeId, styleId, virtual: false, data })
   }
 }
