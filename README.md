@@ -287,7 +287,7 @@ Start [OpenCode](docs/agents.md#opencode-primary-harness) with `oc` or resume wi
 Type `/` at the start of a prompt to search commands and skills together, or `/skills` to browse only skills.
 In the terminal, type a skill name mid-sentence, as in `Explain this /bro please`, to highlight and attach it.
 OpenCode hides the session tabs and sidebar by default.
-Press `Ctrl+X` then `L` or type `/sessions` to [switch OpenCode sessions](docs/agents.md#switch-opencode-sessions).
+Press `Ctrl+O` to [switch OpenCode sessions](docs/agents.md#switch-opencode-sessions) or `Alt+O` to browse sessions and projects together.
 In that list, `Ctrl+F` pins or unpins a session and shows a confirmation.
 OpenCode defaults to GPT-6.3 Astra Fast and Tokyo Night (dark).
 The [OpenCode workflow](docs/agents.md#opencode-workflow) connects Pstack, [automatic project memory](docs/agents.md#automatic-opencode-memory), plan and HTML reviews, and Rex session names.

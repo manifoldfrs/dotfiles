@@ -79,9 +79,7 @@ Codex and OpenCode sign in separately.
 
 ### Switch OpenCode sessions
 
-Press `Ctrl+X` then `L` or type `/sessions` to open the session list.
-Press `Ctrl+O` to see recent sessions and projects together.
-This view doesn't show pin status.
+Press `Ctrl+O`, press `Ctrl+X` then `L`, or type `/sessions` to open the session list.
 
 - Press `Ctrl+F` to pin or unpin the highlighted session.
   The workflow plugin shows **Session pinned** or **Session unpinned** for two seconds.
@@ -89,6 +87,9 @@ This view doesn't show pin status.
   Unpinning returns it to its date group.
 - Press `Ctrl+A` to switch between the current directory and all projects.
   In Rex, press `Ctrl+A` twice because Rex uses the first press as its prefix.
+
+Press `Alt+O` to browse recent sessions and projects together.
+This picker doesn't show pins or support `Ctrl+F`.
 
 ### OpenCode workflow
 
