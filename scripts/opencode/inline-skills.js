@@ -13,9 +13,8 @@ export function inlineSkills(text, ids) {
 function markSkills(ctx, input) {
   const marks = input.extmarks
   const typeId = marks.getTypeId("prompt-part")
-  const styleId = input.syntaxStyle?.getStyleId("extmark.skill")
 
-  if (!typeId || !styleId) return
+  if (!typeId || !input.syntaxStyle) return
   const text = input.plainText
   const parts = marks.getAllForTypeId(typeId)
 
@@ -29,6 +28,10 @@ function markSkills(ctx, input) {
   const skills = ctx.data.location.skill.list(location || ctx.data.location.default())
 
   if (!skills) return
+
+  const styleId = input.syntaxStyle.getStyleId("dotfiles.inlineSkill")
+    ?? input.syntaxStyle.registerStyle("dotfiles.inlineSkill", { fg: "#ff757f", bold: true })
+
   const attached = new Set(parts.filter(part => !part.data?.inlineSkill).map(part => part.data?.skill?.id))
 
   for (const { id, index } of inlineSkills(text, skills.map(skill => skill.id))) {

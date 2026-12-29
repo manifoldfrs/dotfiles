@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6.3-astra-fast",
+  "agent": {
+    "build": {
+      "color": "#ff757f"
+    }
+  },
   "mcp": {
     "servers": {
       "excalidraw": {

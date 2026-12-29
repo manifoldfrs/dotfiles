@@ -41,7 +41,7 @@ For example, select `/architect` and type your request after it.
 The [workflow plugin](../scripts/opencode/skill-commands.js) attaches the skill to your prompt and keeps existing command names.
 For a name collision such as `/review`, use `/skills` to select the skill.
 In the terminal, type `Explain this /bro please` to attach `bro` while writing a prompt.
-The first mention of each installed skill changes color as you type.
+The first mention of each installed skill appears in bold red, matching the Build label and prompt border.
 After you send the prompt, a badge below the message confirms each attachment.
 Wrap a name in backticks to discuss it without attaching it.
 The full interface uses a compact transcript and hides the session tabs and sidebar at all terminal widths.
