@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+
+if [[ $(uname -s) == Darwin ]]; then
+    exec ssh -t agentbox 'cd "$HOME" && exec "$HOME/.local/bin/hermes"'
+fi
+
+cd "$HOME"
+exec "$HOME/.local/bin/hermes"

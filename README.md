@@ -13,6 +13,7 @@ For example, editing `~/.config/nvim/init.lua` changes `stow/nvim/.config/nvim/i
 | Set up a machine | [New Mac](#new-mac) or [Ubuntu server](#agentbox-ubuntu) |
 | Update an existing setup | [Restow one machine](#day-to-day-updates) or [sync both profiles](#update-both-machines) |
 | Work remotely | [Rex sessions](docs/rex.md#daily-use-on-the-mac) or [Codex chat handoff](#switch-between-the-mac-and-agentbox) |
+| Open Opto Jr | Run `optojr` for [Hermes on agentbox](docs/hermes.md) |
 | Find shortcuts | [Rex](docs/rex.md#keybindings), [Neovim](#neovim), [Fish](#shell), [Codex](docs/agents.md#codex-terminal-shortcuts) |
 | Edit or check the configuration | [Repository layout](#repository-layout), [validation](#validation), [troubleshooting](#troubleshooting) |
 

@@ -7,7 +7,7 @@ STOW_DIR="$DOTFILES_DIR/stow"
 STOW_PACKAGES=("$@")
 
 if [[ ${#STOW_PACKAGES[@]} -eq 0 ]]; then
-    STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity codex opencode cursor grok)
+    STOW_PACKAGES=(bash git ghostty rex nvim bin antigravity codex opencode cursor grok hermes)
 elif [[ " ${STOW_PACKAGES[*]} " != *" bash "* ]]; then
     # The isolated startup check sources .bash_profile even for a single-package preview.
     STOW_PACKAGES+=(bash)
