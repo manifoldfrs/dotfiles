@@ -35,6 +35,8 @@ Check [MCP setup](../mcp/README.md#opencode) separately.
 
 Start with `oc` (`opencode`) or resume with `occ` (`opencode --continue`) in a new shell.
 The default is GPT-6.3 Astra Fast.
+The [OpenCode configuration](../stow/opencode/.config/opencode/opencode.json) selects native OpenAI compaction for GPT-6.3 Astra and Astra Fast.
+Across providers, automatic compaction starts at 90% of the model's usable input budget.
 The [CLI settings](../stow/opencode/.config/opencode/cli.json) select Tokyo Night in dark mode and show the usage footer in Mini.
 Type `/` at the start of a prompt to search commands and skills together.
 For example, select `/architect` and type your request after it.

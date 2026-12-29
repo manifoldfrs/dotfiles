@@ -1,6 +1,29 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6.3-astra-fast",
+  "compaction": {
+    "buffer": "10%"
+  },
+  "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.3-astra": {
+          "settings": {
+            "compaction": {
+              "type": "native"
+            }
+          }
+        },
+        "gpt-6.3-astra-fast": {
+          "settings": {
+            "compaction": {
+              "type": "native"
+            }
+          }
+        }
+      }
+    }
+  },
   "agent": {
     "build": {
       "color": "#ff757f"
