@@ -109,6 +109,12 @@ for path in AGENTS.md pstack-models.md hooks/block-dangerous-bash.sh hooks/block
     [[ -f "$primary_home/.config/opencode/$path" ]] || fail_with_log "OpenCode missing $path"
 done
 
+opencode_dir="$primary_home/.config/opencode"
+theme=$(jq -er '.theme.name' "$opencode_dir/cli.json")
+[[ $theme == tokyonight ]] || fail_with_log 'OpenCode must keep the built-in Tokyo Night name'
+jq -e '.dark.hue.accent == "$hue.purple" and .dark.hue.purple["400"] == "#c099ff"' \
+    "$opencode_dir/themes/$theme.json" >/dev/null || fail_with_log 'OpenCode missing purple Tokyo Night accents'
+
 fresh_home="$test_root/fresh-home"
 mkdir -p "$fresh_home/.agents/skills"
 ln -s "$repo_dir/stow/pi/skills/anti-slop" "$fresh_home/.agents/skills/anti-slop"
