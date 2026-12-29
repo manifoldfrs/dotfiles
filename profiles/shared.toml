@@ -1,4 +1,4 @@
-packages = ["bash", "git", "rex", "nvim", "bin", "antigravity", "codex", "opencode", "grok", "hermes"]
+packages = ["bash", "git", "rex", "nvim", "bin", "antigravity", "codex", "opencode", "grok"]
 tools = ["git", "stow", "jq", "rg", "fish", "nvim", "rex", "tailscale", "opencode", "codex", "bun", "node", "pnpm", "plannotator", "agent-browser"]
 optional = ["agy", "gh", "hermes"]
 servers = ["Ref", "exa", "jev", "chrome-devtools", "superlogical"]
