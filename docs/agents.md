@@ -58,6 +58,21 @@ Skill files provide instructions only.
 For ChatGPT connectors, Codex-specific hooks or native tools that OpenCode lacks, open Codex in the same directory and provide the task context.
 Session histories and OAuth grants are separate.
 
+### Check OpenCode on agentbox
+
+From the Mac, run `ssh agentbox 'opencode --version'`.
+If SSH can't find the command, check for the installer's binary with `ssh agentbox '~/.opencode/bin/opencode --version'`.
+If that works, link the existing binary into `~/.local/bin` and verify it in a new SSH session.
+
+```bash
+ssh agentbox 'ln -s "$HOME/.opencode/bin/opencode" "$HOME/.local/bin/opencode"'
+ssh agentbox 'opencode --version'
+```
+
+If OpenCode is missing, follow the [Linux installation instructions](https://opencode.ai/docs/).
+Run `opencode auth login openai` on agentbox to connect ChatGPT.
+Codex and OpenCode sign in separately.
+
 ### Switch OpenCode sessions
 
 Press `Ctrl+X` then `L` or type `/sessions` to open the session list.

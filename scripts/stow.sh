@@ -251,7 +251,7 @@ ensure_local_agent_file() (
     fi
 )
 
-bash5_candidates() {
+bash_candidates() {
     if [ "$OS_NAME" = "Darwin" ]; then
         echo "${HOMEBREW_PREFIX:-/opt/homebrew}/bin/bash"
         echo "/usr/local/bin/bash"
@@ -260,7 +260,7 @@ bash5_candidates() {
     fi
 }
 
-find_bash5() {
+find_supported_bash() {
     local candidate
     local major
 
@@ -274,7 +274,7 @@ find_bash5() {
             echo "$candidate"
             return 0
         fi
-    done < <(bash5_candidates)
+    done < <(bash_candidates)
 
     return 1
 }
@@ -285,12 +285,11 @@ require_bash_link_slot() {
     fi
 }
 
-# Pi's shellPath points at this link because Pi needs an existing path and does not search PATH.
 ensure_bash_link() {
     local target
 
-    if ! target="$(find_bash5)"; then
-        warn "No Bash 4+ found for $BASH_LINK; Pi's shellPath will not resolve. Checked: $(bash5_candidates | tr '\n' ' ')"
+    if ! target="$(find_supported_bash)"; then
+        warn "No Bash 4+ found for $BASH_LINK. Checked: $(bash_candidates | tr '\n' ' ')"
         return
     fi
 
@@ -300,7 +299,7 @@ ensure_bash_link() {
 
     mkdir -p "$(dirname "$BASH_LINK")"
     ln -sfn "$target" "$BASH_LINK"
-    info "Linked Bash for Pi: $BASH_LINK -> $target"
+    info "Linked Bash: $BASH_LINK -> $target"
 }
 
 backup_shared_skill_targets() {

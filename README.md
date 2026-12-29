@@ -64,7 +64,8 @@ Apply backs it up and links `~/.local/bin/bash` to `/bin/bash`.
 
 1. [Set your API keys](#local-api-keys) and run `exec bash --login`.
 2. Follow [phase 5](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server) for Linuxbrew and run `brew install fish` as `frshbb`.
-   Use the [agent guide](docs/agents.md#opencode-primary-harness) for OpenCode and [phase 8](docs/plans/remote-agent-server.md#phase-8-harnesses-and-auth) for Codex device login and sandbox setup only.
+   [Check OpenCode in a fresh SSH session](docs/agents.md#check-opencode-on-agentbox) before signing in.
+   Use [phase 8](docs/plans/remote-agent-server.md#phase-8-harnesses-and-auth) for Codex device login and sandbox setup only.
 3. Follow the [Rex server guide](docs/rex.md#remote-server-on-agentbox) for root setup and `agentbox-auth`.
 
 ### Local API keys
@@ -211,7 +212,9 @@ Rex is the exception because its theme and font live in app settings rather than
 
 ### Rex and `agentbox`
 
-Rex (`stow/rex/.config/rex/init.lua`) uses `Ctrl-a` as its prefix (`Ctrl-a Ctrl-a` sends a literal `Ctrl-a`) and hands off `Ctrl-h/j/k/l` seamlessly with Neovim via `vim-rex-navigator`.
+Rex uses `Ctrl-a` as its prefix.
+Press `Ctrl-a` twice to send a literal `Ctrl-a`.
+Use `Ctrl-h/j/k/l` to move between Neovim splits and Rex panes.
 After applying Stow, verify the config with `rex config reload && rex keymap`.
 
 Run `rexbox` to list remote sessions or `rexbox opto2 code/optoai/opto2` to open or create one.

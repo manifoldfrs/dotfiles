@@ -27,7 +27,8 @@ After changing shared servers, update each harness.
 Start OpenCode from a login shell with `REF_API_KEY`, `EXA_API_KEY`, `X_API_AUTHORIZATION` and `TYPESAFE_API_KEY` exported.
 Keep their values in the machine-local shell configuration.
 After changing the environment, run `opencode service restart` from that shell.
-Run `opencode mcp auth superlogical` for Rex community access and `opencode mcp list` to check connections.
+For Rex community access, open `/mcps` in OpenCode, select `superlogical` and sign in.
+Run `opencode mcp list` to check connections.
 OpenCode reads environment placeholders from the linked file, so never put credentials in that file.
 
 ## Configured servers

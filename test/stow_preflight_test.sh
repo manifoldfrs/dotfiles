@@ -87,7 +87,7 @@ fail_with_log() {
     exit 1
 }
 
-assert_bash5_link() {
+assert_supported_bash_link() {
     local link="$1/.local/bin/bash"
     local major
 
@@ -122,7 +122,7 @@ council="$repo_dir/stow/opencode/skills/council/SKILL.md"
     || fail_with_log 'Codex did not link to the Council source'
 [[ ! -e $fresh_home/.pi && -f $fresh_home/.config/opencode/opencode.json ]] \
     || fail_with_log 'default apply must install OpenCode and leave Pi retired'
-assert_bash5_link "$fresh_home"
+assert_supported_bash_link "$fresh_home"
 first_target=$(readlink "$fresh_home/.local/bin/bash")
 apply_into "$fresh_home" || fail_with_log 'repeat apply failed'
 [[ $(readlink "$fresh_home/.local/bin/bash") == "$first_target" ]] \
@@ -132,7 +132,7 @@ dangling_home="$test_root/dangling-home"
 mkdir -p "$dangling_home/.local/bin"
 ln -s "$test_root/missing/bash" "$dangling_home/.local/bin/bash"
 apply_into "$dangling_home" || fail_with_log 'apply over a dangling Bash link failed'
-assert_bash5_link "$dangling_home"
+assert_supported_bash_link "$dangling_home"
 
 file_home="$test_root/file-home"
 mkdir -p "$file_home/.local/bin"
