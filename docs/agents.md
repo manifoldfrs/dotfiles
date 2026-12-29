@@ -58,6 +58,15 @@ Skill files provide instructions only.
 For ChatGPT connectors, Codex-specific hooks or native tools that OpenCode lacks, open Codex in the same directory and provide the task context.
 Session histories and OAuth grants are separate.
 
+### Switch OpenCode sessions
+
+Press `Ctrl+X` then `L` or type `/sessions` to open the session list.
+Press `Ctrl+O` to see recent sessions and projects together.
+
+- Press `Ctrl+F` to pin or unpin the highlighted session.
+- Press `Ctrl+A` to switch between the current directory and all projects.
+  In Rex, press `Ctrl+A` twice because Rex uses the first press as its prefix.
+
 ### OpenCode workflow
 
 Install the `bin` Stow package for HTML reviews, Bun for Pstack, and Plannotator for plan reviews.

@@ -283,6 +283,7 @@ Leaving the checkout in Fish restores the previous Node search path.
 Start [OpenCode](docs/agents.md#opencode-primary-harness) with `oc` or resume with `occ`.
 Type `/` at the start of a prompt to search commands and skills together, or `/skills` to browse only skills.
 OpenCode hides the session tabs and sidebar by default.
+Press `Ctrl+X` then `L` or type `/sessions` to [switch OpenCode sessions](docs/agents.md#switch-opencode-sessions).
 OpenCode defaults to GPT-6.3 Astra Fast and Tokyo Night (dark).
 The [OpenCode workflow](docs/agents.md#opencode-workflow) connects Pstack, [automatic project memory](docs/agents.md#automatic-opencode-memory), plan and HTML reviews, and Rex session names.
 Interactive sessions auto-approve ordinary tool requests.
