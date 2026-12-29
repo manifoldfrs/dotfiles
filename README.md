@@ -285,6 +285,7 @@ Leaving the checkout in Fish restores the previous Node search path.
 
 Start [OpenCode](docs/agents.md#opencode-primary-harness) with `oc` or resume with `occ`.
 Type `/` at the start of a prompt to search commands and skills together, or `/skills` to browse only skills.
+In the terminal, type a skill name mid-sentence, as in `Explain this /bro please`, to highlight and attach it.
 OpenCode hides the session tabs and sidebar by default.
 Press `Ctrl+X` then `L` or type `/sessions` to [switch OpenCode sessions](docs/agents.md#switch-opencode-sessions).
 In that list, `Ctrl+F` pins or unpins a session and shows a confirmation.

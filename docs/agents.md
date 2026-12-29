@@ -40,6 +40,10 @@ Type `/` at the start of a prompt to search commands and skills together.
 For example, select `/architect` and type your request after it.
 The [workflow plugin](../scripts/opencode/skill-commands.js) attaches the skill to your prompt and keeps existing command names.
 For a name collision such as `/review`, use `/skills` to select the skill.
+In the terminal, type `Explain this /bro please` to attach `bro` while writing a prompt.
+The first mention of each installed skill changes color as you type.
+After you send the prompt, a badge below the message confirms each attachment.
+Wrap a name in backticks to discuss it without attaching it.
 The full interface uses a compact transcript and hides the session tabs and sidebar at all terminal widths.
 Use `Ctrl-T` to cycle reasoning levels.
 Interactive sessions start in `Build auto` and automatically approve ordinary permission requests, including file access and shell commands.

@@ -5,9 +5,18 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { projectMemory } from "../scripts/opencode/memory.js"
+import { inlineSkills } from "../scripts/opencode/inline-skills.js"
 import { watchSkillCommands } from "../scripts/opencode/skill-commands.js"
 import server from "../stow/opencode/.config/opencode/plugins/workflow/server.js"
 import tui from "../stow/opencode/.config/opencode/plugins/workflow/tui.js"
+
+test("inline skills attach each known name once and ignore commands, paths and code", () => {
+  const ids = ["bro", "code-review"]
+  assert.deepEqual(inlineSkills("Use /bro, then /code-review. /bro", ids), [
+    { id: "bro", index: 4 }, { id: "code-review", index: 15 },
+  ])
+  assert.deepEqual(inlineSkills("/bro /bro/file x/bro /broken `/bro` ```js\n /bro\n```", ids), [])
+})
 
 test("OpenCode exposes skills as slash commands and preserves existing commands and prompt attachments", async () => {
   const location = { directory: "/demo" }
@@ -123,6 +132,7 @@ else
 fi
 `, { mode: 0o700 })
   tui.setup({
+    renderer: { on() {} },
     data: { on: hook, session: { root: () => "root" } },
     ui: { router: { current: () => ({ type: "session", sessionID: "root" }) } },
   })

@@ -3,6 +3,7 @@ import { existsSync, readFileSync, watch } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { promisify } from "node:util"
+import { watchInlineSkills } from "./inline-skills.js"
 
 const run = promisify(execFile)
 
@@ -50,10 +51,16 @@ function watchPins(ctx) {
 export default {
   id: "dotfiles.workflow",
   setup(ctx) {
+    const stopInline = watchInlineSkills(ctx)
     const stopPins = watchPins(ctx)
     const block = process.env.REX_BLOCK
 
-    if (!block) return stopPins
+    function stop() {
+      stopInline()
+      stopPins?.()
+    }
+
+    if (!block) return stop
     let last
 
     const stopRename = ctx.data.on("session.renamed", async ({ data: { sessionID, title } }) => {
@@ -84,7 +91,7 @@ export default {
     })
 
     return () => {
-      stopPins?.()
+      stop()
       stopRename()
     }
   },
