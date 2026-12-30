@@ -16,6 +16,14 @@ copy() {
     cp "$repo_dir/$1" "$test_dir/$1"
 }
 
+config="$repo_dir/stow/opencode/.config/opencode"
+sed -n '/^<!-- pstack:models:begin -->$/,/^<!-- pstack:models:end -->$/p' "$config/AGENTS.md" \
+    | sed '1d;$d' > "$test_dir/models.md"
+cmp "$config/pstack-models.md" "$test_dir/models.md" || fail "Pstack model sheet and global rules differ"
+if grep -Eq 'agy:|claude:' "$test_dir/models.md"; then
+    fail "Pstack roles still require Gemini or Claude"
+fi
+
 for file in scripts/harness_sync.sh mcp/shared/servers.json stow/opencode/.config/opencode/opencode.json stow/codex/.codex/config.toml; do
     copy "$file"
 done

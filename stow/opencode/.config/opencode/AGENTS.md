@@ -91,6 +91,9 @@ Use normal shell commands for validation, tests, package commands, and write-sid
 - Use OpenCode as the primary harness. Use Codex as the GPT backup and Antigravity CLI as the Gemini backup. When authorized to delegate, honor explicit harness and model requests. Report failures without substituting another harness or model.
 - In OpenCode, load `poteto-mode` for non-trivial engineering work when installed. Resolve Pstack skill references by their unprefixed names.
   Use only the configured Pstack roles. If a role is missing, report it instead of using plugin defaults.
+  Launch every `opencode:` role read-only through `~/.config/opencode/bin/pstack` without `--parent`, adding `--from-codex` or `--from-grok` first in those harnesses.
+  For Arena judge eligibility compare the underlying provider (`openai` for Codex, `openai` or `opencode-go` for OpenCode), not the launcher.
+  On any Pstack lane failure, cancel outstanding lanes, immediately report **PSTACK STOPPED** in chat with the model and reason (including usage limits), and pause the task until the user asks to resume. Never retry, substitute, or proceed with partial results.
   Check actual tool availability before following Codex-specific instructions. Report any missing connector or native tool.
 - `deslop`: While implementing, keep a running list of the taste and design decisions the user left open.
   In the final response, report each decision alongside the other options you considered for it.
@@ -122,14 +125,14 @@ feature, refactoring: codex:gpt-6.2-sol@medium
 bug-fix: codex:gpt-6.2-sol@medium
 perf-issue: codex:gpt-6.2-sol@medium
 hillclimb: codex:gpt-6.2-sol@medium
-judgment and prose: agy:gemini-4-neon-high@default
-hardest tasks: codex:gpt-6.3-astra@high
-how explorer: agy:gemini-4-neon-high@default
-how explainer: codex:gpt-6.3-astra@high
+judgment and prose: opencode:opencode-go/minimax-m4@max
+hardest tasks: opencode:openai/gpt-6.3-astra@high
+how explorer: opencode:opencode-go/kimi-k3.1-pro@max
+how explainer: opencode:openai/gpt-6.3-astra@high
 why investigators, synthesizer: inherit-parent
 reflect tooling, judgment, divergent, synthesizer: inherit-parent
 arena runners: codex:gpt-6.3-astra@high, codex:gpt-6.2-sol@medium
-arena cross-judge pool: agy:gemini-4-neon-high@default, codex:gpt-6.3-astra@high
+arena cross-judge pool: opencode:opencode-go/minimax-m4@max, opencode:openai/gpt-6.3-astra@high
 swarm workers: codex:gpt-6.2-sol@medium
 architect runners: codex:gpt-6.3-astra@high, codex:gpt-6.2-sol@medium
 interrogate reviewers: codex:gpt-6.3-astra@high, codex:gpt-6.2-sol@medium

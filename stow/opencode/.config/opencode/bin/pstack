@@ -20,8 +20,31 @@ exec bun --no-env-file --config=/dev/null -e '
     PARENTS.opencode ??= {
         harness: "OpenCode",
         native: "subagent",
-        explicitLaneRoute: "native",
+        explicitLaneRoute: "runner",
         identity: ["OPENCODE_SESSION_ID", "OPENCODE_SERVER_PASSWORD", "OPENCODE_SERVER_USERNAME"],
+    }
+    const { opencode } = await import(dir + "/providers/opencode.ts")
+    opencode.preflight.argv = () => ["models", "--standalone"]
+    opencode.launch.supports = ["read-only"]
+    opencode.launch.sidecar.config.content = () => JSON.stringify({
+        permissions: [
+            { action: "*", resource: "*", effect: "deny" },
+            ...["read", "glob", "grep"].map(action => ({ action, resource: "*", effect: "allow" })),
+        ],
+    })
+    opencode.launch.argv = lane => [
+        "run", "--standalone", "--archived", "--agent", "plan", "--format", "json",
+        "--title", "pstack-lane", "--model",
+        lane.effort === "default" ? lane.cliModel : `${lane.cliModel}#${lane.effort}`,
+    ]
+    const parse = opencode.parse
+    opencode.parse = run => {
+        const result = parse(run)
+        if (result.kind === "complete") return result
+        if (/quota|rate[ _-]?limit|usage limit|allowance|too many requests|\b429\b/i.test(run.stderr + run.stdout)) {
+            return { ...result, message: "OpenCode usage or rate limit reached. Check usage and reset time." }
+        }
+        return result
     }
     const { main, parseArgs } = await import(dir + "/cli.ts")
     const args = process.argv.slice(1)
@@ -30,11 +53,13 @@ exec bun --no-env-file --config=/dev/null -e '
     }
     const check = args[0] === "--check"
     if (check) args.shift()
-    args.unshift("--parent", "opencode")
+    const parent = ["--from-codex", "--from-grok"].includes(args[0]) ? args.shift().slice(7) : "opencode"
+    args.unshift("--parent", parent)
     if (check) {
         const { parent, adapter, model, effort, access } = parseArgs(args)
         console.log(JSON.stringify({ parent, provider: adapter.id, model, effort, access }))
     } else {
         process.exitCode = await main(args)
+        if (process.exitCode) console.error("PSTACK STOPPED: notify the user and wait for instructions.")
     }
 ' -- "$@"

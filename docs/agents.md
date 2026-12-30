@@ -306,13 +306,13 @@ Both models use the bounded Codex writer sandbox for write tasks.
 Astra also handles the hardest tasks and explains code for `how`.
 A worktree is a separate checkout and does not itself restrict filesystem access.
 
-Gemini 4 Neon High is pinned through the signed-in Antigravity CLI as `gemini-4-neon-high`.
-It handles read-only exploration, fills the `judgment and prose` role for multi-phase planning, and is Arena's first cross-judge.
-Open Pstack's Antigravity adapter has read-only and full-access writer modes.
-Its writer mode cannot confine writes to the assigned worktree, including shared Git state.
-The model sheet gives Neon read-only roles so the full-access writer option stays unused.
+Read-only roles use the OpenCode v2 launcher: Kimi K3.1 Pro Max explores code, MiniMax M4 Max handles judgment and prose and is Arena's first cross-judge, and Astra High handles explanations, hard analysis and cross-judging for Go parents.
+Connect OpenAI and OpenCode Go in OpenCode.
+The launcher accepts `--provider opencode --model opencode-go/kimi-k3.1-pro --effort max --mode read-only` with the usual prompt, working directory, output and receipt paths.
+From Codex or Grok, put `--from-codex` or `--from-grok` before the provider arguments.
+On a failed lane, stop the task, notify the user in chat and wait for instructions.
 
-The exact Sol and Neon model IDs passed live probes and are outside the Open Pstack 1.21.0 setup wizard catalog.
+The Go pins are outside the Open Pstack 1.23.0 setup wizard catalog.
 Keep the sheet and its marked copy in Codex's global `AGENTS.md` in sync.
 Start a fresh Codex task to pick up model sheet changes.
 
