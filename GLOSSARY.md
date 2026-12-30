@@ -42,7 +42,7 @@ _Avoid_: Package, live configuration
 OpenCode is the default for interactive work.
 Codex is the GPT backup and Antigravity CLI is the Gemini backup.
 The OpenCode package owns the canonical global agent rules, shared skill catalog, and shared shell guardrail hooks.
-OpenCode coordinates independent reviews through Codex CLI and Antigravity CLI.
+Council coordinates independent reviews through the OpenCode CLI using OpenAI and OpenCode Go.
 Shared MCP definitions live in `mcp/shared/servers.json`.
 Pi and the previous OpenCode configuration live under `old/stow/`.
 Codex owns its Jev registration.

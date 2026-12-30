@@ -34,7 +34,7 @@ python3 test/dotfiles_test.py
 bash test/stow_preflight_test.sh "$DOTFILES_DIR"
 if command -v node >/dev/null 2>&1; then
     bash test/backup_npm_test.sh "$DOTFILES_DIR"
-    node --test test/opencode_guardrails_test.mjs test/opencode_workflow_test.mjs test/artifact_review_test.mjs
+    node --test test/opencode_guardrails_test.mjs test/opencode_workflow_test.mjs test/artifact_review_test.mjs test/council_test.mjs
 fi
 bash test/agent_skills_sync_test.sh "$DOTFILES_DIR"
 bash test/agent_skills_distribution_test.sh "$DOTFILES_DIR"

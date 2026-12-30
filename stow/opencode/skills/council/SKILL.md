@@ -1,12 +1,12 @@
 ---
 name: council
-description: Reviews a change, design, or plan with Astra and Gemini Neon in parallel and repeats after fixes. Use when the user asks for council or council with a score target.
+description: Reviews a change, design, or plan with Astra, Kimi and MiniMax in parallel and repeats after fixes. Use when the user asks for council or council with a score target.
 disable-model-invocation: true
 ---
 
 # Council
 
-From OpenCode or Codex, coordinate independent reviews of the same change, design, or plan through each reviewer's CLI.
+From OpenCode or Codex, run all independent reviews through the OpenCode CLI.
 Only the parent decides what to change, and only within the user's authorization.
 
 ## Set the scope
@@ -18,53 +18,46 @@ Treat an argument such as `9.5` as a minimum score out of 10 for every member.
 
 ## Run a round
 
-Run only these two reviewers in every round.
+Require all three reviewers in every round.
 
 | Member | Route |
 | --- | --- |
-| Astra 6.3 | Codex `gpt-6.3-astra`, high reasoning |
-| Gemini 4 Neon | Antigravity CLI `gemini-4-neon-high` |
+| Astra 6.3 | OpenCode `openai/gpt-6.3-astra#high` |
+| Kimi K3.1 Pro | OpenCode Go `opencode-go/kimi-k3.1-pro#max` |
+| MiniMax M4 | OpenCode Go `opencode-go/minimax-m4#max` |
 
-Give both reviewers the same brief: question, intent, scope, working directory, snapshot or plan, known issues, and observed check results.
-For code, specify the base SHA and put the diff inline so both reviewers can inspect the same snapshot.
-Tell each member to answer from the supplied material without calling tools, editing files, or publishing anything.
-Ask for an explicit approval verdict, plus evidence and the smallest suggested fix for each finding.
-For code reviews or when the user supplies a target, also ask for a score out of 10.
-
-Launch both commands in parallel as separate jobs, with a timeout for each.
-Run them from the same disposable directory outside the repository and put the self-contained brief in `brief.txt` there.
-Use the existing Codex and Antigravity sign-ins.
-Check the exact Neon model with `agy models` before launching it.
+Prepare one self-contained `brief.txt` in a private temporary directory with the question, intent, scope, working directory, snapshot or plan, known issues, and observed check results.
+For code, include the base SHA and inline diff.
+Remove secrets before sending the brief.
+Run the bundled runner once from that directory with a shell timeout longer than its 420-second deadline.
+Keep the reviewed files unchanged while waiting for it to finish.
 
 ```bash
-codex exec --model gpt-6.3-astra -c 'model_reasoning_effort="high"' \
-  --ignore-user-config --sandbox read-only --skip-git-repo-check --ephemeral \
-  --output-last-message astra.txt - < brief.txt
+node "$HOME/.config/opencode/skills/council/round.mjs" < brief.txt
 ```
 
-```bash
-agy --model gemini-4-neon-high --effort high --mode plan --sandbox \
-  --output-format json --print-timeout 420s -p="$(cat brief.txt)" > neon.json
-```
+In Codex use `$HOME/.codex/skills/council/round.mjs` for the same runner.
+The runner requests a verdict, score and evidence from each member in parallel.
 
-Require successful exits, a verdict from each reviewer, and any requested scores.
-For Codex, use `astra.txt` and check that the run selected `gpt-6.3-astra` with high reasoning.
-For Neon, require `.status == "SUCCESS"`, use `.response`, and record `.conversation_id`.
-Keep the reviewed files unchanged until both completion notifications arrive.
-Follow each route's failure handling and retry the same member once where appropriate.
-An explicit approval with no findings is a valid reply.
+## Stop on any failure
+
+If the runner fails, times out, is interrupted, or returns fewer than three usable reviews, immediately send the user a **COUNCIL STOPPED** message in the current chat and end the turn.
+Name the failed reviewer and reason when known, highlight any usage limit, and state that the round is incomplete and work is paused.
+Never expose credentials or raw provider logs.
+Do not retry, substitute reviewers, use partial results, make fixes, commit, push, or continue the surrounding task.
+Wait for the user's explicit instruction to resume with a fresh full round.
 
 ## Resolve findings
 
 Check the evidence yourself and merge duplicate findings.
 Treat each review as advice, not a vote that overrides a real defect or an authorization to expand scope. Do not let the reviewers cause scope creep.
 
-If fixes are authorized, make justified in-scope changes, validate them, and start a fresh round with both reviewers on the updated version.
+If fixes are authorized, make justified in-scope changes, validate them, and start a fresh round with all three reviewers on the updated version.
 
 Carry forward the previous findings and what changed or was declined, with reasons.
 
-Stop with approval only when both reviewers approve the same version and meet the requested score threshold, if any.
-If a member is unavailable, fixes are not authorized, or disagreement remains with no actionable next step, report the run as incomplete or unresolved rather than repeating an unchanged round.
+Stop with approval only when all three reviewers approve the same version and meet the requested score threshold, if any.
+If fixes are not authorized or disagreement remains with no actionable next step, report unresolved findings without repeating an unchanged round.
 
 ## Report
 

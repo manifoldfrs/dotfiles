@@ -278,9 +278,10 @@ If you expect a context reset or want to hand off an unfinished task, ask for a 
 ### Council
 
 Run `/council <review scope>` in OpenCode or `$council <review scope>` in Codex for independent reviews of the same brief.
-Council runs only `gpt-6.3-astra` through Codex CLI and `gemini-4-neon-high` through Antigravity CLI, both at high effort.
-Use your existing sign-ins in both CLIs and check `agy models` for the exact Neon model.
-Google documents [consumer-plan limits on using Antigravity from other agents](https://antigravity.google/docs/faq/).
+Council requires Node.js and runs all three reviewers through the OpenCode CLI.
+Connect OpenAI for `gpt-6.3-astra` at high effort and OpenCode Go for `kimi-k3.1-pro` and `minimax-m4` at max effort.
+If any reviewer fails or hits a usage limit, Council cancels outstanding reviews, reports **COUNCIL STOPPED** in chat and pauses work until you ask to resume.
+Keep **Use balance** off in the Go subscription settings to prevent automatic paid overages from masking a limit.
 Prefix the arguments with a minimum score (for example, `/council 9.5 review this diff` in OpenCode) to require that score from every reviewer.
 Council repeats the review after authorized fixes.
 
