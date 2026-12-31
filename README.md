@@ -293,6 +293,7 @@ In that list, `Ctrl+F` pins or unpins a session and shows a confirmation.
 OpenCode defaults to GPT-6.3 Astra Fast and dark Tokyo Night with purple accents.
 It uses native OpenAI compaction for GPT-6.3 Astra and Astra Fast and reserves 10% of the usable input budget across providers.
 The [OpenCode workflow](docs/agents.md#opencode-workflow) connects Pstack, [automatic project memory](docs/agents.md#automatic-opencode-memory), plan and HTML reviews, and Rex session names.
+[Council](docs/agents.md#council) waits for all three reviews without a deadline.
 Pstack uses OpenCode Go for Kimi exploration and MiniMax judgment, with [bounded Codex writers](docs/agents.md#pstack-workflows).
 Interactive sessions auto-approve ordinary tool requests.
 See [permission limits](docs/agents.md#opencode-primary-harness).

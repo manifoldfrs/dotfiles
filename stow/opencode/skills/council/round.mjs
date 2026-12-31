@@ -10,7 +10,6 @@ const reviewers = [
   "opencode-go/deepseek-v4.1-flash#high",
 ];
 
-const timeoutMinutes = 15;
 const brief = readFileSync(0, "utf8").trim();
 
 if (!brief) throw new Error("Council stopped: empty review brief");
@@ -24,7 +23,7 @@ SCORE: <number from 0 to 10>/10
 Then explain your findings with evidence and minimal fixes, or state there are none.`;
 
 const cwd = mkdtempSync(join(tmpdir(), "council-"));
-const running = new Map();
+const running = new Set();
 const limit = /quota|rate[ _-]?limit|usage limit|allowance|insufficient (credits|balance)|too many requests|\b429\b/i;
 
 function review(model) {
@@ -32,7 +31,7 @@ function review(model) {
     const child = spawn("opencode", ["run", "--standalone", "--archived", "--agent", "plan",
       "--format", "json", "--model", model], { cwd, detached: true });
 
-    running.set(child, model);
+    running.add(child);
     let diagnostics = "";
     let reply = "";
     let finished = false;
@@ -92,7 +91,7 @@ function review(model) {
 }
 
 function stop() {
-  for (const child of running.keys()) {
+  for (const child of running) {
     if (!child.pid) continue;
 
     try {
@@ -116,17 +115,10 @@ process.once("SIGINT", () => process.exit(130));
 
 process.once("exit", stop);
 
-const timeout = setTimeout(() => {
-  console.error(`COUNCIL STOPPED: ${[...running.values()].join(", ")} timed out after ${timeoutMinutes} minutes. No approval.`);
-  process.exit(1);
-}, timeoutMinutes * 60_000);
-
 try {
   const results = await Promise.all(reviewers.map(review));
   console.log(results.join("\n\n"));
 } catch (error) {
   console.error(`COUNCIL STOPPED: ${error.message}. No approval. Stop work and notify the user.`);
   process.exit(1);
-} finally {
-  clearTimeout(timeout);
 }

@@ -29,8 +29,8 @@ Require all three reviewers in every round.
 Prepare one self-contained `brief.txt` in a private temporary directory with the question, intent, scope, working directory, snapshot or plan, known issues, and observed check results.
 For code, include the base SHA and inline diff.
 Remove secrets before sending the brief.
-Run the bundled runner once from that directory and allow the full 15 minutes for the round.
-If the shell enforces a timeout, set it longer than 15 minutes.
+Run the bundled runner once from that directory without a shell timeout.
+Wait for all three reviewers unless a reviewer fails or the user cancels.
 If OpenCode moves the command to the background, wait for its completion notification without starting another round.
 Keep the reviewed files unchanged while waiting for it to finish.
 
@@ -43,7 +43,7 @@ The runner requests a verdict, score and evidence from each member in parallel.
 
 ## Stop on any failure
 
-If the runner fails, times out, is interrupted, or returns fewer than three usable reviews, immediately send the user a **COUNCIL STOPPED** message in the current chat and end the turn.
+If the runner fails, is interrupted, or returns fewer than three usable reviews, immediately send the user a **COUNCIL STOPPED** message in the current chat and end the turn.
 Name the failed reviewer and reason when known, highlight any usage limit, and state that the round is incomplete and work is paused.
 Never expose credentials or raw provider logs.
 Do not retry, substitute reviewers, use partial results, make fixes, commit, push, or continue the surrounding task.
