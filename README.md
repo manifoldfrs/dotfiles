@@ -377,6 +377,6 @@ Even `markdown.so.disabled` can still load.
 
 ### The prompt looks plain after an update
 
-On macOS, run `brew bundle --file=Brewfile`.
+On macOS, run `brew trust --formula anomalyco/tap/opencode-v2` before `brew bundle --file=Brewfile`.
 On Ubuntu, update the [Linuxbrew tools](docs/plans/remote-agent-server.md#phase-5-toolchain-on-the-server).
 Then run `./scripts/stow.sh apply` and `exec bash --login`.

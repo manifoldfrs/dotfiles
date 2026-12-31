@@ -68,6 +68,7 @@ install_brewfile() {
     fi
 
     if brew help trust >/dev/null 2>&1; then
+        brew trust --formula anomalyco/tap/opencode-v2 || warn "Could not trust the OpenCode formula"
         brew trust plannotator/tap oven-sh/bun || warn "Could not trust the Plannotator and Bun taps"
     fi
 

@@ -27,7 +27,8 @@ Pi and the previous OpenCode configuration are preserved under [`old/stow/`](../
 
 ## OpenCode (primary harness)
 
-Use OpenCode 2.x (tested with 2.6.7).
+On macOS, the Brewfile installs OpenCode 2.x from its official tap.
+Update the CLI with `brew upgrade anomalyco/tap/opencode-v2`.
 The OpenCode Stow package installs the shared rules, skills and guardrails on its own.
 Use `./scripts/stow.sh profile-plan opencode` to preview and `./scripts/stow.sh profile-apply opencode` to link them.
 Run `opencode auth login openai` and select ChatGPT for subscription access.
