@@ -1,6 +1,6 @@
 ---
 name: council
-description: Reviews a change, design, or plan with Astra, Kimi and MiniMax in parallel and repeats after fixes. Use when the user asks for council or council with a score target.
+description: Reviews a change, design, or plan with Astra, Kimi and DeepSeek in parallel and repeats after fixes. Use when the user asks for council or council with a score target.
 disable-model-invocation: true
 ---
 
@@ -24,12 +24,14 @@ Require all three reviewers in every round.
 | --- | --- |
 | Astra 6.3 | OpenCode `openai/gpt-6.3-astra#high` |
 | Kimi K3.1 Pro | OpenCode Go `opencode-go/kimi-k3.1-pro#max` |
-| MiniMax M4 | OpenCode Go `opencode-go/minimax-m4#max` |
+| DeepSeek V4.1 Flash | OpenCode Go `opencode-go/deepseek-v4.1-flash#high` |
 
 Prepare one self-contained `brief.txt` in a private temporary directory with the question, intent, scope, working directory, snapshot or plan, known issues, and observed check results.
 For code, include the base SHA and inline diff.
 Remove secrets before sending the brief.
-Run the bundled runner once from that directory with a shell timeout longer than its 420-second deadline.
+Run the bundled runner once from that directory and allow the full 15 minutes for the round.
+If the shell enforces a timeout, set it longer than 15 minutes.
+If OpenCode moves the command to the background, wait for its completion notification without starting another round.
 Keep the reviewed files unchanged while waiting for it to finish.
 
 ```bash

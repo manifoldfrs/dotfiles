@@ -280,8 +280,10 @@ If you expect a context reset or want to hand off an unfinished task, ask for a 
 
 Run `/council <review scope>` in OpenCode or `$council <review scope>` in Codex for independent reviews of the same brief.
 Council requires Node.js and runs all three reviewers through the OpenCode CLI.
-Connect OpenAI for `gpt-6.3-astra` at high effort and OpenCode Go for `kimi-k3.1-pro` and `minimax-m4` at max effort.
-If any reviewer fails or hits a usage limit, Council cancels outstanding reviews, reports **COUNCIL STOPPED** in chat and pauses work until you ask to resume.
+Connect OpenAI for `gpt-6.3-astra#high` and OpenCode Go for `kimi-k3.1-pro#max` and `deepseek-v4.1-flash#high`.
+DeepSeek requires [Global under Settings → Privacy → Regions](https://opencode.ai/docs/go/#enable-restricted-models) in the OpenCode workspace.
+All three reviewers run in parallel and share a 15-minute deadline per round.
+If the deadline expires or any reviewer fails or hits a usage limit, Council cancels outstanding reviews, reports **COUNCIL STOPPED** in chat and pauses work until you ask to resume.
 Keep **Use balance** off in the Go subscription settings to prevent automatic paid overages from masking a limit.
 Prefix the arguments with a minimum score (for example, `/council 9.5 review this diff` in OpenCode) to require that score from every reviewer.
 Council repeats the review after authorized fixes.

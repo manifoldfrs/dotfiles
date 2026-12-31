@@ -7,9 +7,10 @@ import { createInterface } from "node:readline";
 const reviewers = [
   "openai/gpt-6.3-astra#high",
   "opencode-go/kimi-k3.1-pro#max",
-  "opencode-go/minimax-m4#max",
+  "opencode-go/deepseek-v4.1-flash#high",
 ];
 
+const timeoutMinutes = 15;
 const brief = readFileSync(0, "utf8").trim();
 
 if (!brief) throw new Error("Council stopped: empty review brief");
@@ -97,7 +98,12 @@ function stop() {
     try {
       process.kill(-child.pid, "SIGKILL");
     } catch (error) {
-      if (error.code !== "ESRCH") throw error;
+      if (error.code === "ESRCH") continue;
+
+      // macOS returns EPERM for a group whose last child has exited but hasn't been reaped.
+      if (process.platform === "darwin" && error.code === "EPERM" && child.kill("SIGKILL")) continue;
+
+      throw error;
     }
   }
 
@@ -111,9 +117,9 @@ process.once("SIGINT", () => process.exit(130));
 process.once("exit", stop);
 
 const timeout = setTimeout(() => {
-  console.error(`COUNCIL STOPPED: ${[...running.values()].join(", ")} timed out after 420 seconds. No approval.`);
+  console.error(`COUNCIL STOPPED: ${[...running.values()].join(", ")} timed out after ${timeoutMinutes} minutes. No approval.`);
   process.exit(1);
-}, 420_000);
+}, timeoutMinutes * 60_000);
 
 try {
   const results = await Promise.all(reviewers.map(review));

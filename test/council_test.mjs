@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -19,10 +19,11 @@ case "$*" in
       invalid) echo '{"type":"text","part":{"text":"approved"}}'; echo '{"type":"step_finish","part":{"reason":"stop"}}'; exit 0 ;;
       truncated) echo '{"type":"text","part":{"text":"VERDICT: APPROVE\\nSCORE: 10/10"}}'; exit 0 ;;
     esac ;;
-  *"--format json --model opencode-go/minimax-m4#max")
+  *"--format json --model opencode-go/deepseek-v4.1-flash#high")
     case "$FAILURE" in
       quota) exec sleep 30 ;;
       outage) exit 1 ;;
+      timeout) kill -USR2 "$PPID"; exec sleep 30 ;;
     esac ;;
   *) exit 3 ;;
 esac
@@ -30,12 +31,32 @@ echo '{"type":"text","part":{"text":"VERDICT: REQUEST_CHANGES\\nSCORE: 8.5/10\\n
 echo '{"type":"step_finish","part":{"reason":"stop"}}'
 `, { mode: 0o700 });
 
-  return spawnSync(process.execPath, ["stow/opencode/skills/council/round.mjs"], {
+  const args = ["stow/opencode/skills/council/round.mjs"];
+
+  if (failure === "timeout") {
+    const clock = join(bin, "clock.cjs");
+    writeFileSync(clock, `
+const { mock } = require("node:test");
+mock.timers.enable({ apis: ["setTimeout"] });
+process.once("SIGUSR2", () => {
+  mock.timers.tick(899_999);
+  console.error("Still running at 899999 ms");
+  mock.timers.tick(1);
+});
+`);
+    args.unshift("--require", clock);
+  }
+
+  const result = spawnSync(process.execPath, args, {
     input: "review snapshot",
-    env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, FAILURE: failure },
+    env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, TMPDIR: bin, FAILURE: failure },
     encoding: "utf8",
     timeout: 5000,
   });
+
+  assert.deepEqual(readdirSync(bin).filter(name => name.startsWith("council-")), [], result.stderr);
+
+  return result;
 }
 
 test("Council returns all three OpenCode reviews, including change requests", t => {
@@ -44,14 +65,15 @@ test("Council returns all three OpenCode reviews, including change requests", t 
   assert.equal(result.stdout.match(/REQUEST_CHANGES/g)?.length, 3);
   assert.match(result.stdout, /openai\/gpt-6\.3-astra#high/);
   assert.match(result.stdout, /kimi-k3\.1-pro#max/);
-  assert.match(result.stdout, /minimax-m4#max/);
+  assert.match(result.stdout, /deepseek-v4\.1-flash#high/);
 });
 
 for (const [failure, warning] of [
   ["quota", /kimi.*usage or rate limit/],
   ["invalid", /kimi.*invalid verdict/],
   ["truncated", /kimi.*incomplete/],
-  ["outage", /minimax.*unsuccessfully/],
+  ["outage", /deepseek.*unsuccessfully/],
+  ["timeout", /Still running at 899999 ms\nCOUNCIL STOPPED: .*deepseek.*timed out after 15 minutes/],
 ]) {
   test(`Council stops without partial results on ${failure}`, t => {
     const result = round(t, failure);
